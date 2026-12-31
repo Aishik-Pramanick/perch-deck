@@ -409,3 +409,53 @@ func screenShot(sc Screen, w, h int, img *image.RGBA) (*image.RGBA, error) {
 }
 
 func listInStart(string) {}
+
+// The touchpad, copied texts and open apps for design work.
+func moveMouse(x, y int) error      { penNote("mouse %d %d", x, y); return nil }
+func pressMouse(flags uint32) error { penNote("button %#x", flags); return nil }
+func rollMouse(x, y int) error      { penNote("roll %d %d", x, y); return nil }
+func plainUp(vk uint16) error       { penNote("up %d", vk); return nil }
+func typeText(s string) error       { penNote("type %q", s); return nil }
+func capsTurns(rune) bool           { return false }
+func keyWith(r rune) (vk uint16, shift, ok bool) {
+	switch {
+	case r >= 'a' && r <= 'z':
+		return uint16(r - 32), false, true
+	case r >= 'A' && r <= 'Z':
+		return uint16(r), true, true
+	case r >= '0' && r <= '9':
+		return uint16(r), false, true
+	case r == '!':
+		return '1', true, true
+	case r == ' ':
+		return 0x20, false, true
+	}
+	return 0, false, false
+}
+
+// clipboard text comes from a file that DEMO_CLIP names.
+func clipNumber() uint32 {
+	st, err := os.Stat(os.Getenv("DEMO_CLIP"))
+	if err != nil {
+		return 0
+	}
+	return uint32(st.ModTime().UnixNano() / 1e6)
+}
+func copiedText() (string, bool) {
+	b, err := os.ReadFile(os.Getenv("DEMO_CLIP"))
+	return string(b), err == nil
+}
+
+// appWindows are the lines of the file that DEMO_WINDOWS names, like "exe:chrome.exe", the one on top first.
+func appWindows() (out []appWindow) {
+	b, _ := os.ReadFile(os.Getenv("DEMO_WINDOWS"))
+	for i, l := range strings.Fields(string(b)) {
+		out = append(out, appWindow{h: uintptr(i + 1), match: l})
+	}
+	return
+}
+func rootWindow(h uintptr) uintptr      { return h }
+func raiseWindow(h uintptr) bool        { penNote("raise %d", h); return true }
+func startWatcher()                     {}
+func runWatcher(pid uint32, dir string) {}
+func windowsName() string               { return "Windows 11 Pro 25H2 (26200.1)" }

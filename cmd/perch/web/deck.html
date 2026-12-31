@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/static/mixer.css">
 <link rel="stylesheet" href="/static/island.css">
 <link rel="stylesheet" href="/static/draw.css">
+<link rel="stylesheet" href="/static/mouse.css">
 </head>
 <body>
 <main id="deck" class="stage">
@@ -54,6 +55,7 @@
     </section>
     <div id="more">
       <button type="button" id="appsopen"></button>
+      <button type="button" id="mouseopen" hidden></button>
       <button type="button" id="drawopen" hidden></button>
       <button type="button" id="viewopen" hidden></button>
     </div>
@@ -89,6 +91,29 @@
     <div id="pensheet" hidden></div>
   </div>
 </section>
+<section id="mouse" class="stage" aria-label="Touchpad" hidden>
+  <div id="mousebox">
+    <div id="mbar">
+      <button type="button" id="mback"></button><label>Speed</label><div id="mspeed" class="bar" role="slider" tabindex="0" aria-label="Speed of the pointer" aria-valuemin="0" aria-valuemax="100"><i></i></div><i></i>
+      <button type="button" id="mclips"></button><button type="button" id="mkeyson" aria-pressed="false"></button>
+    </div>
+    <div id="mfield">
+      <div id="mpad"><div id="mhow">
+        <p><i data-g="tap1"></i><b>One finger</b>Moves the pointer. A tap clicks.</p>
+        <p><i data-g="tapdrag"></i><b>Tap, then drag</b>Marks text or moves a window.</p>
+        <p><i data-g="tap2"></i><b>Two fingers</b>Scroll and zoom. A tap is a right-click.</p>
+        <p><i data-g="tap3"></i><b>Three fingers</b>Up shows all windows, down the desktop.</p>
+      </div></div>
+      <div id="mbuttons"><button type="button" id="mleft"></button><button type="button" id="mright"></button></div>
+    </div>
+    <div id="mboard"></div>
+  </div>
+</section>
+<div id="clipback" hidden></div>
+<section id="clips" aria-label="Copied texts" hidden>
+  <header><h2>Copied on the PC</h2><button type="button" id="clipclear" hidden>Clear</button><button type="button" id="clipclose" aria-label="Close"></button></header>
+  <div id="cliplist"></div>
+</section>
 <div id="isleback" hidden></div>
 <div id="island">
   <div id="blob"></div>
@@ -108,6 +133,8 @@
 <script src="/static/keys.js"></script>
 <script src="/static/mixer.js"></script>
 <script src="/static/view.js"></script>
+<script src="/static/clips.js"></script>
+<script src="/static/mouse.js"></script>
 <script src="/static/draw.js"></script>
 <script src="/static/deck.js"></script>
 </body>

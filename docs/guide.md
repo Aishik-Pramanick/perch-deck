@@ -6,6 +6,8 @@ Everything Perch can do, and how to set it up. The settings folder and the Windo
 - [Pages and all apps](#pages-and-all-apps)
 - [Keys that do more](#keys-that-do-more)
 - [A page for an app](#a-page-for-an-app)
+- [Touchpad and keyboard](#touchpad-and-keyboard)
+- [Copied texts](#copied-texts)
 - [Sound](#sound)
 - [Brightness](#brightness)
 - [The island](#the-island)
@@ -16,6 +18,7 @@ Everything Perch can do, and how to set it up. The settings folder and the Windo
 - [Colors](#colors)
 - [Backup](#backup)
 - [Updates](#updates)
+- [If something goes wrong](#if-something-goes-wrong)
 - [What changes on the tablet](#what-changes-on-the-tablet)
 - [CPU temperature](#cpu-temperature)
 - [What is using the CPU?](#what-is-using-the-cpu)
@@ -26,18 +29,19 @@ Everything Perch can do, and how to set it up. The settings folder and the Windo
 ## First setup
 
 1. Right-click the zip and choose "Extract All". Keep `Perch.exe` in a folder where it can stay.
-2. Install Google's USB tool: open Terminal and run `winget install Google.PlatformTools`.
-3. If spacedesk is installed, open its Driver Console and untick "USB Cable Android".
-4. On the tablet: Settings > About tablet > tap "Build number" seven times. Then Settings > System > Developer options > turn on "USB debugging".
-5. Open `Perch.exe`. Its settings open in a window of their own (with Firefox, in a tab).
+2. Open `Perch.exe`. Its settings open in a window of their own (with Firefox, in a tab).
+3. In the settings, open General and press "Install it". Windows then gets Google's free USB tool, and you accept Google's terms for it. You can also open Terminal and run `winget install Google.PlatformTools`.
+4. If spacedesk is installed, open its Driver Console and untick "USB Cable Android".
+5. On the tablet: Settings > About tablet > tap "Build number" seven times. Then Settings > System > Developer options > turn on "USB debugging".
 6. Plug the tablet in with a data cable. On the tablet, tick "Always allow from this computer" and tap Allow.
-7. In the settings, open General and press "Use" with your tablet's name. This installs the tablet app, once.
+7. In the settings, under General, press "Use" with your tablet's name. This installs the tablet app, once.
 8. Press "Make it faster", and switch on "Start with Windows".
 
 ## Pages and all apps
 
 Swipe the apps left or right for more pages. "All apps", or a swipe up, shows everything in your Start menu. Tap an app to open it on the PC. The letters at the side narrow the list.
 
+- A small dot marks apps that are open on the PC. Tapping such a key brings the app to the front. Tap it again to go to the app's next window, or to open another one if there is only one.
 - To arrange: hold any app key. Drag a key onto another place, or to the side for the next page. The x removes it and + adds an app. Tap Done to keep it.
 - Hold an app in "All apps" to add it to your pages.
 - Everything else is chosen in the settings, under Keys: choose a key, then App, Website, Action, Shortcut, Text or Steps. It is saved at once, and "Undo" takes it back.
@@ -51,14 +55,41 @@ In the settings, under Keys, a key can also do these:
 
 - **Text:** it pastes a saved text wherever you are typing, such as an address or a reply. What you had copied before is back on the clipboard a second later. The texts are kept as plain text, so no passwords.
 - **Steps:** one tap does up to 12 things in order, such as opening three apps. Keys and text wait until the app before them is open. Add a wait if an app needs longer. Tap the key again to stop it.
-- **Action:** more than 180 things the PC can do, in 14 groups. The pictures at the side jump to a group. Browser, Photoshop, Premiere Pro, Excel, PowerPoint, File Explorer and Calls use the usual shortcuts of those apps, so they work while that app is in front. If you changed a shortcut in an app, record your own under Shortcut.
+- **Action:** nearly 200 things, in 15 groups. The pictures at the side jump to a group. Browser, Photoshop, Premiere Pro, Excel, PowerPoint, File Explorer and Calls use the usual shortcuts of those apps, so they work while that app is in front. If you changed a shortcut in an app, record your own under Shortcut.
 - "Keep awake" stops the PC from going to sleep until you tap it again. "Empty bin" lets Windows ask first.
 - Sleep, Hibernate, Sign out, Restart and Shut down ask for a second tap.
 - "Next speaker" and each speaker or headphone change what the PC plays through.
+- The group "On the tablet" opens the touchpad, the copied texts, all apps, Draw or PC screen from a key.
 
 ## A page for an app
 
-Under the keys in the settings it says "Show page 2 whenever I use". Choose Photoshop there, for example, and the tablet turns to page 2 by itself when Photoshop is in front on the PC. When you go to another app, the page from before comes back. If you turn the page yourself in the meantime, it stays where you put it.
+![A ready-made page of Photoshop keys](images/pages.png)
+
+Photoshop, Premiere Pro and Excel have a ready-made page each. It comes by itself while that app is in front, and leaves with it. Swipe for your own pages, as always. The keys press the usual shortcuts of the app.
+
+In the settings, under Keys, the pictures beside the page numbers show these pages. You can switch each one off there, or press "Make it my own". Then it becomes a page of yours, and you can change every key.
+
+Any other app can have a page as well. Under the keys in the settings it says "Show page 2 whenever I use". Choose your browser there, for example, and the tablet turns to page 2 by itself when the browser is in front on the PC. When you go to another app, the page from before comes back. If you turn the page yourself in the meantime, it stays where you put it.
+
+## Touchpad and keyboard
+
+![The touchpad above a full keyboard](images/touchpad.png)
+
+Tap Touchpad on the tablet.
+
+- One finger moves the pointer, and a tap clicks. Tap twice for a double click.
+- To drag, tap, put the finger down again at once and pull. Or hold "Left click" with one finger and move with another.
+- Two fingers scroll, and zoom when you spread them. A tap with two is a right-click.
+- Three fingers up show all windows, down the desktop, and sideways the last app. A tap with three is a middle click.
+- "Speed" sets how far the pointer goes. The mouse settings of Windows count as well.
+- "Keyboard" shows a full PC keyboard. Tap Shift, Ctrl or Alt for the next key only, or hold it like on a real keyboard. The keys are laid out as on a US keyboard, and you get the character you see, whatever keyboard your PC has.
+- It is off while the PC is locked, and it can't reach programs that run as administrator.
+
+## Copied texts
+
+Open "Copied" on the touchpad screen, or put "Copied texts" on a key. After you tap "Turn on", the last 20 texts that you copy on the PC appear there, and a tap pastes one wherever you are typing.
+
+They are kept in the PC's memory only and are gone when Perch closes. What a password manager marks as private is left out, but a password that you copy from an ordinary text isn't marked. You can turn it off in the settings, under General.
 
 ## Sound
 
@@ -153,7 +184,14 @@ In the settings, under General, "Save file" puts your keys, texts, pages and set
 
 ## Updates
 
+In the settings, under General, "Check for updates" asks GitHub whether there is a newer version. Perch never asks by itself.
+
 You never update the tablet by hand. Download `Update.Perch.exe` from the [latest release](https://github.com/Aishik-Pramanick/perch-deck/releases/latest), put it beside `Perch.exe` and open it. It takes the old one's place, removes itself, and the tablet loads the new screen over USB. If the tablet app itself needs a newer version, Perch installs that over USB too. If the lock screen has an update as well, the settings say so at the top, with an "Update" button.
+
+## If something goes wrong
+
+- If Perch crashes, it starts again by itself within a few seconds. After the fourth crash in ten minutes it stays closed.
+- In the settings, under General, "Copy report" puts the versions and the end of Perch's log on the clipboard. Your user name, the PC's name and the tablet's number are taken out. Look through it all the same before you post it, because it can name your apps, monitors and websites.
 
 ## What changes on the tablet
 
@@ -175,7 +213,7 @@ When the CPU is busy, the tablet names the program beside "CPU". If it stays hig
 ## Good to know
 
 - It only listens on this PC (`127.0.0.1`), and nothing is sent over your Wi-Fi to the tablet.
-- It goes online for one thing: the logos of your website keys. It asks each site itself, once every two months. If a site has none or turns it away, it asks Google's icon service, which then learns the site's name. It never asks Google about addresses in your home network.
+- It goes online for two things: the logos of your website keys, and the check for updates when you press it. For the logos, it asks each site itself, once every two months. If a site has none or turns it away, it asks Google's icon service, which then learns the site's name. It never asks Google about addresses in your home network.
 - Titles, covers and notifications go to the tablet over the cable. Perch doesn't write them to disk.
 - USB debugging lets this PC control the tablet. Only allow it on computers you trust.
 - Key presses and the pen can't reach a program that runs as administrator. That is a Windows rule.

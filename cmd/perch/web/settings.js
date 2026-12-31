@@ -45,6 +45,7 @@
   // What the panel is busy with: null for the key itself, { step: n } while a step is chosen, or { page: n }
   // while an app is chosen that opens that page.
   let task = null;
+  let kits = [], kitSig = '', kit = null; // ready-made pages, and the one that is shown here
   const isWeb = t => /^https?:/i.test(t);
   // Programs that Windows opens by a short name, and what the Start menu calls them.
   const SHORT = { 'explorer.exe': 'File Explorer', 'calc.exe': 'Calculator', 'notepad.exe': 'Notepad', 'taskmgr.exe': 'Task Manager', 'ms-settings:': 'Settings', 'mspaint.exe': 'Paint', 'cmd.exe': 'Command Prompt' };
@@ -67,7 +68,7 @@
   function describe(k) {
     if (!k.kind) return 'Choose what it does';
     if (k.kind === 'app') return 'Opens this app';
-    if (k.kind === 'action') { const a = actions.find(a => a.id === k.target); return a && a.group.inFront ? 'Works in ' + a.group.name : 'PC action'; }
+    if (k.kind === 'action') { const a = actions.find(a => a.id === k.target); return a && a.group.inFront ? 'Works in ' + a.group.name : a && a.group.tablet ? 'Opens on the tablet' : 'PC action'; }
     if (k.kind === 'hotkey') return 'Presses ' + k.target;
     if (k.kind === 'text') return 'Pastes “' + oneLine(k.target) + '”';
     if (k.kind === 'sound') return 'Plays through it';
@@ -82,19 +83,43 @@
       const mine = follow.filter(f => f.page === p), names = mine.map(f => f.name).join(', ');
       const b = tab(pages() > 1 ? String(p + 1) : 'Page 1', `Page ${p + 1}` + (names ? `, shown with ${names}` : ''), () => { page = p; pick(first(p)); });
       mine.slice(0, 2).forEach(f => b.append(face(f)));
-      b.setAttribute('aria-pressed', p === page);
+      b.setAttribute('aria-pressed', p === page && !kit);
       let wait; // a key that is held over a page's number goes there
       b.ondragover = e => { e.preventDefault(); if (p !== page && !wait) { b.classList.add('drop'); wait = setTimeout(() => { page = p; drawGrid(); }, 450); } };
       b.ondragleave = () => { clearTimeout(wait); wait = 0; b.classList.remove('drop'); };
       list.push(b);
     }
     if (pages() < MAX) list.push(Object.assign(tab(glyph('plus'), 'Add a page', () => { page = pages(); store(keys.concat(Array.from({ length: TOP }, () => ({ ...EMPTY }))), first(page)); }), { className: 'side' }));
-    if (page > 0) list.push(Object.assign(tab(glyph('bin'), `Remove page ${page + 1}`, () => {
+    if (page > 0 && !kit) list.push(Object.assign(tab(glyph('bin'), `Remove page ${page + 1}`, () => {
       const next = keys.slice(), gone = page; next.splice(first(page), TOP); page--;
       store(next, first(page), `Page ${gone + 1} removed`, follow.filter(f => f.page !== gone).map(f => f.page > gone ? { ...f, page: f.page - 1 } : f));
     }), { className: 'side' }));
+    kits.filter(k => k.have && !k.own).forEach((k, i) => {
+      const b = tab('', `${k.name}, a ready-made page` + (k.on ? '' : ' (off)'), () => showKit(k));
+      b.append(face(k)); b.className = 'made' + (i ? '' : ' first') + (k.on ? '' : ' off'); b.setAttribute('aria-pressed', kit === k);
+      list.push(b);
+    });
     $('pagebar').replaceChildren(...list);
   }
+  // ---- ready-made pages ----
+  function showKit(k) { kit = k; task = null; stopRecording(); drawGrid(); }
+  function drawKit() {
+    $('panel').hidden = !!kit; $('kit').hidden = !kit; $('follow').hidden = !!kit;
+    $('deskhint').textContent = kit ? 'The two lower rows are your own ones, as on every page.' : 'The two lower rows stay on every page. Drag a key to move it.';
+    if (!kit) return;
+    $('kitpic').replaceChildren(face(kit)); $('kitname').textContent = kit.name;
+    $('kitsay').textContent = `Show it while ${kit.name} is in front`; $('kiton').checked = kit.on;
+    $('kitmore').textContent = `The keys press ${kit.name}’s usual shortcuts. When you go to another app, your own page comes back.`;
+  }
+  $('kiton').onchange = async () => { const k = kit; k.on = $('kiton').checked; drawPages(); try { await api('POST', '/kits', { id: k.id, on: k.on }); } catch (e) { toast(e.message); } refresh(); };
+  $('kitown').onclick = async () => {
+    const k = kit;
+    if (pages() >= MAX) { toast(`All ${MAX} pages are taken. Remove one first.`); return; }
+    kit = null; page = pages();
+    const ok = await store(keys.concat(k.keys.map(o => ({ ...o }))), first(page), `Page ${page + 1} is yours, and shows whenever you use ${k.name}`, follow.concat({ page, match: k.match, name: k.app || k.name, icon: k.icon, code: k.code }));
+    if (ok) refresh(); else showKit(k);
+  };
+
   // ---- pages that open with an app ----
   const face = f => { const im = make('img', { alt: '', src: '/icon/known/' + f.code, draggable: false }); im.onerror = () => im.replaceWith(tile(f.name, 'app')); return im; };
   const bare = list => list.map(({ page, match, name, icon }) => ({ page, match, name, icon }));
@@ -116,12 +141,13 @@
 
   let dragged = null;
   function drawGrid() {
-    drawPages(); drawFollow();
-    const at = first(page), shown = [...Array(TOP).keys()].map(i => at + i).concat([...Array(SMALL).keys()].map(i => TOP + i));
+    drawPages(); drawFollow(); drawKit();
+    const at = first(page), shown = (kit ? [] : [...Array(TOP).keys()].map(i => at + i)).concat([...Array(SMALL).keys()].map(i => TOP + i));
     const back = $('grid').contains(document.activeElement);
-    $('grid').replaceChildren(...shown.map(i => {
+    const made = kit ? kit.keys.map(k => make('button', { type: 'button', disabled: true }, art(k), make('span', { textContent: k.label }))) : [];
+    $('grid').replaceChildren(...made, ...shown.map(i => {
       const k = keys[i], b = make('button', { type: 'button', draggable: !!k.kind, className: k.kind ? '' : 'blank' }, art(k, `/icon/${i}?r=${rev}`), make('span', { textContent: k.kind ? k.label : 'Empty' }));
-      b.setAttribute('aria-pressed', i === sel); b.dataset.i = i;
+      b.setAttribute('aria-pressed', i === sel && !kit); b.dataset.i = i;
       b.onclick = () => pick(i, true);
       b.ondragstart = e => { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k.label); };
       b.ondragend = () => { dragged = null; };
@@ -140,7 +166,7 @@
   const sortOf = k => k.kind === 'open' ? (/\.(exe|lnk)$|^ms-/i.test(k.target) ? 'app' : 'link') : { action: 'action', sound: 'action', hotkey: 'hotkey', text: 'text', steps: 'steps', wait: 'wait' }[k.kind] || 'app';
   const opens = (k, a) => k.kind === 'app' ? k.target === a.id : k.kind === 'open' && SHORT[k.target.toLowerCase()] === a.name;
   function pick(i, byHand) {
-    sel = i; task = null; stopRecording();
+    sel = i; task = null; kit = null; stopRecording();
     $('search').value = '';
     if (keys[i].kind || !byHand) sortBy(sortOf(keys[i]));
     drawGrid(); drawHead(); drawFound(true);
@@ -267,6 +293,7 @@
   $('addstep').onclick = () => begin({ step: stepsOf(keys[sel]).length });
 
   // ---- what the panel offers ----
+  const usable = () => task ? actions.filter(a => !a.group.tablet) : actions; // steps can't open something on the tablet
   // Keys that Windows or Perch takes for itself while a shortcut is being recorded, and other single ones.
   const SINGLE = [['Esc'], ['Tab'], ['Space'], ['Enter'], ['Backspace', 'Back'], ['Delete', 'Del'], ['Insert', 'Ins'], ['PrintScreen', 'Print'], ['Home'], ['End'], ['PageUp', 'Page up'], ['PageDown', 'Page down'], ['Left', '←'], ['Up', '↑'], ['Down', '↓'], ['Right', '→']];
   const caps = keysText => make('span', { className: 'caps' }, ...keysText.split(/\+(?=.)/).map(t => make('kbd', { textContent: t })));
@@ -328,7 +355,7 @@
       if (!parts.length) parts.push(note('No app with that name.'));
       if (!q) rail = letters;
     } else if (q) {
-      const m = meant(q), A = best(apps, low), P = best(actions, low).concat(actions.filter(a => a.group.name.toLowerCase().includes(low) && !a.name.toLowerCase().includes(low))), O = best(outputs, low);
+      const m = meant(q), A = best(apps, low), can = usable(), P = best(can, low).concat(can.filter(a => a.group.name.toLowerCase().includes(low) && !a.name.toLowerCase().includes(low))), O = best(outputs, low);
       if (m) parts.push(part('rows', [item(sign(m.icon), m.say, false, () => choose(m.kind, m.target, m.label))]));
       if (A.length) parts.push(title('Apps'), part('rows', A.map(appItem)));
       if (P.length) parts.push(title('Actions'), part('rows', P.map(a => actItem(a, true))));
@@ -349,12 +376,12 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
     } else if (what === 'wait') parts.push(part('rows', [500, 1000, 2000, 3000, 5000, 10000, 20000, 30000].map(ms => item(sign('timer'), seconds(ms), now.kind === 'wait' && +now.target === ms, () => choose('wait', String(ms), '')))));
     else {
       try { outputs = (await api('GET', '/sound')).outputs; } catch (e) { outputs = []; } if (turn !== drawing) return;
-      for (const g of groups) {
+      for (const g of groups.filter(g => !(g.tablet && task))) {
         const its = actions.filter(a => a.group === g).map(actItem);
         if (g.list.some(a => a.id === 'output') && outputs.length > 1) its.push(...outputs.map(o => { const b = outItem(o); b.dataset.l = g.name; return b; }));
         parts.push(title(g.name, g.inFront ? 'while it is in front' : ''), part('tiles short', its));
       }
-      rail = () => groups.map(g => ({ of: g.name, node: make('span', { innerHTML: glyph(g.sign), title: g.name }) }));
+      rail = () => groups.filter(g => !(g.tablet && task)).map(g => ({ of: g.name, node: make('span', { innerHTML: glyph(g.sign), title: g.name }) }));
     }
     list.classList.toggle('asked', !!q);
     const at = list.scrollTop; list.replaceChildren(...parts);
@@ -563,15 +590,17 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
     try { await api('POST', '/tablet', { serial }); } catch (e) { tabError = e.message; }
     working = false; refresh();
   }
-  function showTablet(l, watching, battery) {
-    let title, body = '', steps = null, buttons = [];
+  function showTablet(l, watching, battery, tools) {
+    let title, body = '', steps = null, buttons = [], terms = false;
     const name = d => (d.model || 'Android device');
     const chosen = l.devices.find(d => d.serial === l.chosen), on = !!(chosen && l.ready);
     const blocked = l.devices.filter(d => d.state === 'unauthorized'), free = l.devices.filter(d => d.state === 'device' && d.serial !== l.chosen);
     if (l.busy) { title = l.busy; body = 'This takes a few seconds. If the tablet shows a message, accept it.'; }
     else if (l.adb === false) {
-      title = 'One free tool from Google is missing';
-      steps = ['Press the Windows key, type “terminal” and open it.', 'Paste this and press Enter:  winget install Google.PlatformTools', 'Come back here. Perch finds it by itself.'];
+      title = tools && tools.busy ? 'Installing Google’s USB tool' : 'One free tool from Google is missing';
+      if (tools && tools.busy) body = 'Windows gets it from Google. This takes about a minute.';
+      else if (tools && tools.can && !tools.error) { body = 'Perch reaches the tablet with it. When you install it, you accept Google’s terms.'; terms = true; buttons = [button('Install it', true, () => act('/tools'))]; }
+      else { if (tools && tools.can) buttons = [button('Try again', true, () => act('/tools'))]; steps = ['Press the Windows key, type “terminal” and open it.', 'Paste this and press Enter:  winget install Google.PlatformTools', 'Come back here. Perch finds it by itself.']; }
     } else if (on) {
       title = name(chosen);
       body = (watching ? 'Connected' : 'Connected, but the deck isn’t on its screen') + (battery ? `. Battery ${battery.level}%, ${battery.state}.` : '');
@@ -588,7 +617,7 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
         : ['On the tablet, open Settings, then About tablet, and tap Build number seven times.', 'Go to System, then Developer options, and turn on USB debugging.', 'Plug the tablet into the PC with a data cable.'];
     }
     if (!l.busy) free.forEach(d => buttons.push(button(`Use ${name(d)}`, !on, () => use(d.serial))));
-    const err = tabError || l.error, sig = JSON.stringify([title, body, steps, free, err, buttons.length]);
+    const err = tabError || l.error || (l.adb === false && tools && tools.error), sig = JSON.stringify([title, body, steps, free, err, buttons.length]);
     $('tab').dataset.state = l.busy ? '' : on ? 'on' : 'off';
     $('tabname').textContent = l.busy ? 'Working…' : on ? 'Tablet connected' : 'No tablet';
     $('tabmore').textContent = on && battery ? `Battery ${battery.level}%` : '';
@@ -596,6 +625,7 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
     lastTab = sig;
     $('tabTitle').textContent = title;
     $('tabText').textContent = err ? err + (body ? ' ' + body : '') : body;
+    if (terms && !err) $('tabText').append(' ', make('a', { href: 'https://developer.android.com/studio/terms', target: '_blank', rel: 'noopener', textContent: 'Read them' }));
     $('tabText').classList.toggle('bad', !!err);
     $('tabSteps').hidden = !steps;
     $('tabSteps').replaceChildren(...(steps || []).map(t => make('li', { textContent: t })));
@@ -651,6 +681,37 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
   }
   $('lockscreen').onchange = () => setLock($('lockscreen').checked);
 
+  $('clips').onchange = async () => { try { await api('POST', '/clips', { on: $('clips').checked }); } catch (e) { toast(e.message); } $('clips').blur(); refresh(); };
+
+  // ---- new versions and reports ----
+  let found1 = false; // a newer one is out, so the button goes to it
+  $('look').onclick = async () => {
+    if (found1) { try { await api('POST', '/page/newest', {}); $('newsay').textContent = 'Download “Update Perch.exe” there and open it. Your keys and settings stay.'; } catch (e) { toast(e.message); } return; }
+    $('look').disabled = true; $('newsay').textContent = 'Asking GitHub…'; $('newsay').classList.remove('bad');
+    try {
+      const r = await api('POST', '/newest', {});
+      found1 = r.newer;
+      $('newsay').textContent = r.newer ? `Version ${r.version} is out` : 'You have the newest version';
+      if (r.newer) { $('look').textContent = 'Get it'; $('look').className = 'main'; }
+    } catch (e) { $('newsay').textContent = e.message; $('newsay').classList.add('bad'); }
+    $('look').disabled = false;
+  };
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return; } catch (e) { /* the older way */ }
+    const t = make('textarea', { value: text }); document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove();
+    if (!ok) throw new Error('The browser didn’t allow copying. Mark the text below and copy it.');
+  }
+  $('copyrep').onclick = async () => {
+    try {
+      const { text } = await api('GET', '/report');
+      $('reptext').textContent = text; $('rep').hidden = false; $('sendrep').hidden = false;
+      await copy(text);
+      $('repsay').textContent = 'Copied. Look through it before you post it, because it can name your apps and websites.';
+    } catch (e) { $('repsay').textContent = e.message; }
+  };
+  $('sendrep').onclick = () => api('POST', '/page/report', {}).catch(e => toast(e.message));
+
   // ---- copies ----
   async function bringBack(run, said) {
     try {
@@ -700,12 +761,15 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
       if (!keys[sel]) sel = first(page);
       if (JSON.stringify(keys[sel]) !== was && document.activeElement !== $('search') && document.activeElement !== $('words')) pick(sel); else { drawGrid(); drawHead(); }
     }
-    if (!working) showTablet(s.link, s.watching > 0, s.battery);
+    if (!working) showTablet(s.link, s.watching > 0, s.battery, s.tools);
     showCare(s); showLights(s.lights); showIsle(s); showLock(s); showNotice(s);
     Theme.set(s.look);
     all('[name=mode]').forEach(r => { r.checked = r.value === s.mode; });
     all('[name=color]').forEach(r => { r.checked = r.value === s.color; });
-    $('ver').textContent = `Perch ${s.version}` + (s.customUI ? '. The tablet shows the screen files from the “ui” folder.' : '');
+    $('ver').textContent = `Perch ${s.version}` + (s.customUI ? ', with the screen files from the “ui” folder' : '');
+    if (document.activeElement !== $('clips')) $('clips').checked = s.clips;
+    const ks = JSON.stringify(s.kits);
+    if (ks !== kitSig) { kitSig = ks; kits = s.kits; if (kit) kit = kits.find(k => k.id === kit.id && k.have && !k.own) || null; drawGrid(); }
     $('temp').textContent = s.cpuTemp ? 'Comes from LibreHardwareMonitor' : 'Windows doesn’t share it. It appears when LibreHardwareMonitor runs with its Remote Web Server on.';
   }
   show(); refresh();

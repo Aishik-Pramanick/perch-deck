@@ -38,9 +38,16 @@ type App struct {
 	stage    Stage
 	steps    runner
 	known    map[string]string // icons by their code
-	copyDir  string            // where the daily copies of the settings are
-	speed    chan string       // what the tablet measured
-	measure  Feed
+	openNow  Feed              // the keys whose apps are open
+	aims     map[string]aim    // which windows belong to a key
+	clips    clipStore
+	pad      padHub
+	agent    atomic.Value // what the tablet's browser calls itself
+
+	newestURL string      // where to ask for the newest version
+	copyDir   string      // where the daily copies of the settings are
+	speed     chan string // what the tablet measured
+	measure   Feed
 
 	sheetMu   sync.Mutex
 	sheets    map[string]*iconSheet
@@ -68,7 +75,7 @@ type AppEntry struct {
 
 func newApp(cfg *Store) *App {
 	a := &App{cfg: cfg, stats: newStats(), link: newLink(cfg), ui: newUI(), quit: func() { os.Exit(0) },
-		revSubs: map[chan struct{}]struct{}{}, icons: map[string][]byte{}, keysRev: 1, speed: make(chan string, 4)}
+		revSubs: map[chan struct{}]struct{}{}, icons: map[string][]byte{}, keysRev: 1, speed: make(chan string, 4), newestURL: newestURL}
 	a.stats.battery = a.link.tabletBattery
 	a.stats.correct = a.correct
 	a.quit = func() { a.leave(); os.Exit(0) }
@@ -309,21 +316,26 @@ type keyView struct {
 
 func (a *App) keysMessage() []byte {
 	out := struct {
-		Rev  int       `json:"rev"`
-		Keys []keyView `json:"keys"`
-	}{}
+		Rev  int                `json:"rev"`
+		Keys []keyView          `json:"keys"`
+		Kits map[string]kitView `json:"kits"`
+	}{Kits: kitViews()}
 	a.mu.Lock()
 	out.Rev = a.keysRev
 	a.mu.Unlock()
 	for _, k := range a.cfg.get().Keys {
-		v := keyView{Kind: k.Kind, Label: k.Label, Web: k.Kind == "open" && isWeb(k.Target), Confirm: needsAsking(k)}
-		if k.Kind == "action" {
-			v.Action = k.Target
-		}
-		out.Keys = append(out.Keys, v)
+		out.Keys = append(out.Keys, viewOf(k))
 	}
 	b, _ := json.Marshal(out)
 	return b
+}
+
+func viewOf(k Key) keyView {
+	v := keyView{Kind: k.Kind, Label: k.Label, Web: k.Kind == "open" && isWeb(k.Target), Confirm: needsAsking(k)}
+	if k.Kind == "action" {
+		v.Action = k.Target
+	}
+	return v
 }
 
 // addApps fills the empty top keys once with apps that this PC has, and offers a second page once.
@@ -383,6 +395,8 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) {
 	defer a.stage.feed.unsubscribe(sound)
 	front := a.front.subscribe()
 	defer a.front.unsubscribe(front)
+	openNow := a.openNow.subscribe()
+	defer a.openNow.unsubscribe(openNow)
 	off := a.off.subscribe()
 	defer a.off.unsubscribe(off)
 	island := a.island.feed.subscribe()
@@ -392,6 +406,7 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) {
 	defer a.look.unsubscribe(look)
 	defer a.lights.feed.unsubscribe(lights)
 	if strings.Contains(r.UserAgent(), "Android") {
+		a.agent.Store(r.UserAgent())
 		a.onTablet.Add(1)
 		defer a.onTablet.Add(-1)
 	}
@@ -414,6 +429,8 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(w, "event: sound\ndata: %s\n\n", b)
 		case b := <-front:
 			fmt.Fprintf(w, "event: front\ndata: %s\n\n", b)
+		case b := <-openNow:
+			fmt.Fprintf(w, "event: running\ndata: %s\n\n", b)
 		case b := <-off:
 			fmt.Fprintf(w, "event: off\ndata: %s\n\n", b)
 		case b := <-island:
@@ -497,7 +514,16 @@ func (a *App) press(w http.ResponseWriter, r *http.Request) {
 		fail(w, 404, err)
 		return
 	}
+	a.pressKey(w, strconv.Itoa(n), k)
+}
+
+func (a *App) pressKey(w http.ResponseWriter, name string, k Key) {
+	if k.Kind == "action" && tabletActions[k.Target] { // the tablet does this one by itself
+		reply(w, map[string]string{"show": k.Target})
+		return
+	}
 	var say, sign string
+	var err error
 	if k.Kind == "steps" {
 		say, sign, err = a.runSteps(k)
 	} else {
@@ -507,7 +533,7 @@ func (a *App) press(w http.ResponseWriter, r *http.Request) {
 		err = nil
 	}
 	if err != nil {
-		log.Printf("key %d (%s): %v", n, k.Label, err)
+		log.Printf("key %s (%s): %v", name, k.Label, err)
 		fail(w, 500, err)
 		return
 	}
@@ -539,7 +565,7 @@ func (a *App) deckHandler() http.Handler {
 			fail(w, 404, fmt.Errorf("That app isn’t on the PC any more."))
 			return
 		}
-		if err := openTarget(e.ID); err != nil {
+		if _, err := a.open(e.ID, false); err != nil {
 			log.Printf("open %s: %v", e.Name, err)
 			fail(w, 500, err)
 			return
@@ -557,6 +583,9 @@ func (a *App) deckHandler() http.Handler {
 		}
 		reply(w, map[string]bool{"ok": true})
 	})
+	a.kitRoutes(mux)
+	a.padRoutes(mux)
+	a.clipRoutes(mux)
 	a.sheetRoutes(mux)
 	a.islandRoutes(mux)
 	a.soundRoutes(mux)
@@ -598,6 +627,7 @@ func (a *App) settingsHandler() http.Handler {
 	mux.HandleFunc("GET /{$}", a.page("settings.html"))
 	a.soundRoutes(mux)
 	a.followRoutes(mux)
+	a.helpRoutes(mux)
 	a.backupRoutes(mux)
 	mux.HandleFunc("GET /icon/{slot}", a.icon)
 	mux.HandleFunc("GET /icon", func(w http.ResponseWriter, r *http.Request) {
@@ -639,11 +669,12 @@ func (a *App) settingsHandler() http.Handler {
 			Sign    string `json:"sign"`
 			Name    string `json:"name"`
 			InFront bool   `json:"inFront"`
+			Tablet  bool   `json:"tablet"` // not for steps
 			List    []act  `json:"list"`
 		}
 		var acts []group
 		for _, g := range actionGroups {
-			one := group{Sign: g.sign, Name: g.name, InFront: g.inFront}
+			one := group{Sign: g.sign, Name: g.name, InFront: g.inFront, Tablet: tabletActions[g.list[0].id]}
 			for _, x := range g.list {
 				one.List = append(one.List, act{x.id, x.name})
 			}
@@ -653,7 +684,7 @@ func (a *App) settingsHandler() http.Handler {
 			"keys": a.cfg.get().Keys, "follow": a.ruleViews(), "rev": a.rev(), "link": a.link.status(), "actions": acts, "folders": folderList,
 			"autostart": a.cfg.get().Autostart, "autostartBy": a.autostart.Load(), "boot": a.boot, "lockScreen": serviceState(), "lockOld": serviceState() == "running" && installedService() != 0 && installedService() < serviceVersion, "linkedAfter": a.link.linkedAfter.Load(), "cpuTemp": a.stats.cpuTempFound(), "watching": a.onTablet.Load(), "version": version,
 			"lights": a.lights.now(), "look": a.currentLook(), "island": a.cfg.get().Island, "notes": a.island.sharing(), "color": a.cfg.get().Color, "mode": a.cfg.get().Mode, "turnedOff": len(a.cfg.get().TurnedOff), "battery": a.link.tabletBattery(), "customUI": a.ui.custom(),
-			"draw": a.cfg.draw(), "drawing": a.drawStatus(),
+			"draw": a.cfg.draw(), "drawing": a.drawStatus(), "kits": a.kitState(), "clips": a.cfg.get().Clips, "tools": a.link.toolsState(),
 		})
 	})
 	mux.HandleFunc("GET /apps", func(w http.ResponseWriter, r *http.Request) { reply(w, a.appList()); a.freshenApps() })

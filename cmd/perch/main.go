@@ -23,13 +23,14 @@ const (
 )
 
 // version is shown in settings and decides whether a newly opened copy replaces a running one.
-var version = "2.16.1"
+var version = "2.17.0"
 
 func main() {
 	background := flag.Bool("background", false, "start without opening the settings page")
 	noTray := flag.Bool("no-tray", false, "run without a tray icon")
 	service := flag.Bool("service", false, "run as the lock screen service")
 	peek := flag.Bool("peek", false, "used by Perch to follow media and notifications")
+	watch := flag.Uint("watch", 0, "used by Perch to start again after a crash")
 	enter := flag.Bool("enter", false, "used by the service on the sign-in screen")
 	install := flag.Bool("install-service", false, "install the lock screen service")
 	remove := flag.Bool("remove-service", false, "remove the lock screen service")
@@ -43,6 +44,10 @@ func main() {
 		return
 	case *peek:
 		runPeek()
+		return
+	case *watch != 0:
+		openLog(filepath.Join(dataDir(), "log.txt"))
+		runWatcher(uint32(*watch), dataDir())
 		return
 	case *enter:
 		os.Exit(enterOnSignIn())
@@ -106,6 +111,8 @@ func main() {
 		}
 	}
 
+	noteCrashes(dir)
+	startWatcher()
 	cfg := loadConfig(filepath.Join(dir, "config.json"))
 	app := newApp(cfg)
 	app.iconDir = filepath.Join(dir, "icons")
@@ -120,6 +127,8 @@ func main() {
 	go app.addApps()
 	go app.warmIcons()
 	go app.followFront()
+	go app.watchOpen()
+	go app.watchClips()
 	app.startStage()
 	go app.keepCopies()
 	app.island.locked = pcLocked

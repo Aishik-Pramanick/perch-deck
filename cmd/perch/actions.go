@@ -80,17 +80,24 @@ var actionGroups = []actionGroup{
 		{id: "movetool", name: "Move", keys: "V"}, {id: "brushtool", name: "Brush", keys: "B"}, {id: "erasertool", name: "Eraser", keys: "E"}, {id: "croptool", name: "Crop", keys: "C"},
 		{id: "brushless", name: "Smaller brush", keys: "["}, {id: "brushmore", name: "Bigger brush", keys: "]"}, {id: "swapcolors", name: "Swap colors", keys: "X"}, {id: "hidepanels", name: "Hide panels", keys: "Tab"},
 		{id: "newlayer", name: "New layer", keys: "Ctrl+Shift+N"}, {id: "copylayer", name: "Copy layer", keys: "Ctrl+J"}, {id: "mergelayer", name: "Merge down", keys: "Ctrl+E"}, {id: "transform", name: "Transform", keys: "Ctrl+T"},
-		{id: "deselect", name: "Deselect", keys: "Ctrl+D"}, {id: "invertsel", name: "Invert selection", keys: "Ctrl+Shift+I"}, {id: "fitpicture", name: "Fit on screen", keys: "Ctrl+0"}, {id: "exportas", name: "Export as", keys: "Ctrl+Alt+Shift+W"},
+		{id: "psredo", name: "Redo", keys: "Ctrl+Shift+Z"}, {id: "deselect", name: "Deselect", keys: "Ctrl+D"}, {id: "invertsel", name: "Invert selection", keys: "Ctrl+Shift+I"}, {id: "fitpicture", name: "Fit on screen", keys: "Ctrl+0"}, {id: "exportas", name: "Export as", keys: "Ctrl+Alt+Shift+W"},
 	}},
 	{"razor", "Premiere Pro", true, []action{
 		{id: "playvideo", name: "Play", keys: "Space"}, {id: "addcut", name: "Cut here", keys: "Ctrl+K"}, {id: "razor", name: "Razor", keys: "C"}, {id: "selectclip", name: "Selection", keys: "V"},
 		{id: "markin", name: "Mark in", keys: "I"}, {id: "markout", name: "Mark out", keys: "O"}, {id: "trimprev", name: "Trim start", keys: "Q"}, {id: "trimnext", name: "Trim end", keys: "W"},
 		{id: "rippledel", name: "Ripple delete", keys: "Shift+Delete"}, {id: "snapclips", name: "Snap", keys: "S"}, {id: "importmedia", name: "Import", keys: "Ctrl+I"}, {id: "exportmedia", name: "Export", keys: "Ctrl+M"},
+		{id: "prevcut", name: "Previous cut", keys: "Up"}, {id: "nextcut", name: "Next cut", keys: "Down"}, {id: "addmarker", name: "Marker", keys: "M"}, {id: "rendervideo", name: "Render", keys: "Enter"},
+		{id: "prredo", name: "Redo", keys: "Ctrl+Shift+Z"},
 	}},
 	{"sumcells", "Excel", true, []action{
 		{id: "sumcells", name: "Sum", keys: "Alt+="}, {id: "filterrows", name: "Filter", keys: "Ctrl+Shift+L"}, {id: "maketable", name: "Table", keys: "Ctrl+T"}, {id: "filldown", name: "Fill down", keys: "Ctrl+D"},
 		{id: "addrow", name: "Insert cells", keys: "Ctrl+Shift+="}, {id: "delrow", name: "Delete cells", keys: "Ctrl+-"}, {id: "editcell", name: "Edit cell", keys: "F2"}, {id: "newsheet", name: "New sheet", keys: "Shift+F11"},
 		{id: "celldate", name: "Date in cell", keys: "Ctrl+;"}, {id: "currency", name: "Currency", keys: "Ctrl+Shift+4"}, {id: "percent", name: "Percent", keys: "Ctrl+Shift+5"}, {id: "gotocell", name: "Go to", keys: "Ctrl+G"},
+		{id: "makechart", name: "Chart", keys: "Alt+F1"}, {id: "flashfill", name: "Flash fill", keys: "Ctrl+E"}, {id: "cellformat", name: "Format cells", keys: "Ctrl+1"}, {id: "prevsheet", name: "Previous sheet", keys: "Ctrl+PageUp"},
+		{id: "nextsheet", name: "Next sheet", keys: "Ctrl+PageDown"},
+	}},
+	{"tablet", "On the tablet", false, []action{
+		{id: "showpad", name: "Touchpad"}, {id: "showclips", name: "Copied texts"}, {id: "showapps", name: "All apps"}, {id: "showdraw", name: "Draw"}, {id: "showscreen", name: "PC screen"},
 	}},
 	{"settingsapp", "Windows settings", false, []action{
 		{id: "setwifi", name: "Wi-Fi", open: "ms-settings:network-wifi"}, {id: "setbluetooth", name: "Bluetooth", open: "ms-settings:bluetooth"}, {id: "setdisplay", name: "Display", open: "ms-settings:display"}, {id: "setnight", name: "Night light", open: "ms-settings:nightlight"},
@@ -116,6 +123,9 @@ func findAction(id string) (action, bool) {
 	}
 	return action{}, false
 }
+
+// tabletActions open something on the tablet, and nothing happens on the PC.
+var tabletActions = map[string]bool{"showpad": true, "showclips": true, "showapps": true, "showdraw": true, "showscreen": true}
 
 // These ask for a second tap on the tablet.
 var confirmActions = map[string]bool{"sleep": true, "hibernate": true, "signout": true, "restart": true, "shutdown": true}

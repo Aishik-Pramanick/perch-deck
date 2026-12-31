@@ -30,7 +30,7 @@
       <div>
         <div id="grid"></div>
         <div id="follow"><p id="followsay"></p><div id="fronts"></div></div>
-        <p class="hint">The two lower rows stay on every page. Drag a key to move it.</p>
+        <p class="hint" id="deskhint">The two lower rows stay on every page. Drag a key to move it.</p>
       </div>
       <aside id="panel" aria-label="The chosen key">
         <div id="head"><span id="pic"></span><div><label id="name"><input id="label" maxlength="24" aria-label="Name on the key" spellcheck="false"></label><p id="what"></p></div><button type="button" id="clear" title="Remove this key" aria-label="Remove this key"></button></div>
@@ -58,6 +58,13 @@
           <button type="button" id="addstep">Add a step</button>
           <p class="hint" id="stepsay"></p>
         </div>
+      </aside>
+      <aside id="kit" aria-label="Ready-made page" hidden>
+        <div class="top"><span id="kitpic"></span><div><h2 id="kitname"></h2><small>Ready-made page</small></div></div>
+        <label class="row"><p id="kitsay"></p><input type="checkbox" class="switch" id="kiton"></label>
+        <p class="hint" id="kitmore"></p>
+        <button type="button" class="main" id="kitown">Make it my own</button>
+        <p class="hint">It becomes a page of yours, and you can change every key.</p>
       </aside>
     </div>
   </section>
@@ -116,13 +123,17 @@
     <h2>This PC</h2>
     <label class="row"><p>Start with Windows</p><input type="checkbox" class="switch" id="autostart"></label>
     <label class="row"><p>Lock screen on the tablet<small id="locktext"></small></p><input type="checkbox" class="switch" id="lockscreen"></label>
+    <label class="row"><p>Copied texts on the tablet<small>The last 20, kept in memory only. What password managers copy is left out.</small></p><input type="checkbox" class="switch" id="clips"></label>
     <div class="row"><p>CPU temperature<small id="temp"></small></p></div>
     <div class="row"><p>The deck in a browser</p><a class="button" href="http://localhost:8777/" target="_blank">Open</a></div>
     <h2>Backup</h2>
     <div class="row"><p>Save a copy<small>Your keys, pages and settings in one file</small></p><a class="button" href="/backup?save" download>Save file</a></div>
     <div class="row"><p>Bring back a copy<small>Replaces what you have now. You can undo it.</small></p><button type="button" id="load">Choose file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
     <div class="row" id="earlier" hidden><p>Earlier days<small>Perch keeps a copy of each day you change something</small></p><span class="pair"><select id="days" aria-label="Day"></select><button type="button" id="goback">Bring back</button></span></div>
-    <p class="hint" id="ver"></p>
+    <h2>Perch</h2>
+    <div class="row"><p><span id="ver"></span><small id="newsay" role="status">Perch looks for a new version only when you ask</small></p><button type="button" id="look">Check for updates</button></div>
+    <div class="row"><p>Something isn’t working<small id="repsay" role="status">Copies the versions and the end of Perch’s log, for a report on GitHub</small></p><span class="pair"><button type="button" id="copyrep">Copy report</button><button type="button" id="sendrep" hidden>Open GitHub</button></span></div>
+    <details id="rep" hidden><summary>What was copied</summary><pre id="reptext"></pre></details>
   </section>
 </main>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>

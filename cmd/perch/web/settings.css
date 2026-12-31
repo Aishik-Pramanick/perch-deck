@@ -271,3 +271,22 @@ input[type=range]::-moz-range-thumb { border: 0; width: 1.15rem; height: 1.15rem
   main { margin: 0 .6rem .6rem; } #keys { display: block; flex: none; min-height: 0; } #desk { grid-template-columns: 1fr; } #shelf { flex: none; height: 26rem; } #toast { left: 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
+
+/* Ready-made pages */
+#pagebar .made { padding: .4rem .5rem; }
+#pagebar .made img, #pagebar .made .tile { width: 1.35rem; height: 1.35rem; margin: 0; border-radius: .3rem; }
+#pagebar .made.first { margin-left: .9rem; position: relative; }
+#pagebar .made.first::before { content: ""; position: absolute; left: -.55rem; top: .5rem; bottom: .5rem; border-left: 1px solid var(--line); opacity: .5; }
+#pagebar .made.off img, #pagebar .made.off .tile { opacity: .35; }
+#grid button:disabled { cursor: default; opacity: 1; background: var(--card); color: inherit; }
+#kit { align-self: start; }
+#kit .top { display: flex; align-items: center; margin-bottom: .9rem; }
+#kit .top img, #kit .top .tile { width: 4rem; height: 4rem; padding: .35rem; margin-right: 1rem; border-radius: 1rem; background: var(--bg); object-fit: contain; }
+#kit .top .tile { font-size: 1.8rem; }
+#kit h2 { margin: 0; }
+#kit .main { margin-top: 1.3rem; }
+#kit .main + .hint { margin-top: .6rem; }
+#rep { margin: 0 0 .9rem; color: var(--soft); font-size: .92rem; }
+#rep summary { cursor: pointer; }
+#rep pre { max-height: 16rem; overflow: auto; margin-top: .6rem; padding: .8rem 1rem; border-radius: .7rem; background: var(--bg); font: .8rem/1.5 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#tabText a { color: var(--mark); }

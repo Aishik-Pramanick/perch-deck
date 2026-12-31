@@ -13,7 +13,7 @@ One USB cable. No Wi-Fi, no account, no subscription.
 ![Windows 11](https://img.shields.io/badge/PC-Windows%2011-1f62ff)
 ![Android 5+](https://img.shields.io/badge/tablet-Android%205%2B-1f62ff)
 
-[**Download**](https://github.com/Aishik-Pramanick/perch-deck/releases/latest) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[**Download**](https://github.com/Aishik-Pramanick/perch-deck/releases/latest) · [**Try it in your browser**](https://aishik-pramanick.github.io/perch-deck/) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 <img src="docs/images/demo.gif" width="880" alt="The deck: swiping between pages, opening the island, changing the volume and opening the sound panel">
 
@@ -21,8 +21,11 @@ One USB cable. No Wi-Fi, no account, no subscription.
 
 ## Features
 
-- **181 ready-made actions**, plus keys for apps, websites, folders, shortcuts, texts and chains of steps, on up to nine pages.
-- **Pages that follow you.** Open Photoshop on the PC, and the tablet turns to its page.
+- **197 ready-made actions**, plus keys for apps, websites, folders, shortcuts, texts and chains of steps, on up to nine pages.
+- **Pages that follow you.** Open Photoshop, Premiere Pro or Excel on the PC, and the tablet turns to a ready-made page for it. Give any other app a page of your own.
+- **Touchpad and keyboard:** the whole tablet as a touchpad with the usual gestures, and a full PC keyboard.
+- **Copied texts:** your last 20 copies on the tablet, and a tap pastes one. It is optional.
+- **Open apps** carry a dot, and a tap brings them to the front.
 - **Live PC stats:** CPU, GPU, memory, network and free disk space.
 - **Sound:** a volume for each app, a switch between speakers and headphones, and the tablet as a speaker.
 - **Brightness** of every monitor and of the tablet.
@@ -34,6 +37,8 @@ One USB cable. No Wi-Fi, no account, no subscription.
 
 | | |
 | :---: | :---: |
+| ![A ready-made page of Photoshop keys](docs/images/pages.png) | ![The touchpad above a full keyboard](docs/images/touchpad.png) |
+| **A page for the app in front** | **Touchpad and keyboard** |
 | ![The island with a song and the timer](docs/images/island.png) | ![The sound panel with a volume for each app](docs/images/sound.png) |
 | **The island** | **Sound for each app** |
 | ![Drawing mode with keys and a ring](docs/images/drawing.png) | ![The lock screen with a keypad](docs/images/lock.png) |
@@ -48,13 +53,10 @@ You set everything up in a window on the PC:
 You need a PC with Windows 11, an Android tablet and a USB cable that carries data.
 
 1. Download `Perch.zip` from the [latest release](https://github.com/Aishik-Pramanick/perch-deck/releases/latest) and extract it to a folder where it can stay.
-2. Install Google's USB tool. Open Terminal and run:
-   ```
-   winget install Google.PlatformTools
-   ```
+2. Open `Perch.exe`. Under **General**, press **Install it** to get Google's free USB tool.
 3. On the tablet, open **Settings > About tablet** and tap **Build number** seven times. Then turn on **USB debugging** in the developer options.
-4. Open `Perch.exe`, plug the tablet in and allow the PC on the tablet.
-5. In Perch, open **General** and press **Use** beside your tablet.
+4. Plug the tablet in and allow the PC on the tablet.
+5. Press **Use** beside your tablet.
 
 > [!NOTE]
 > Perch isn't signed, so Windows may say it doesn't know the app. Choose **More info**, then **Run anyway**, or [build it yourself](#build-it-yourself).
@@ -84,8 +86,9 @@ Any tablet with Android 5 or later should work. The deck scales to the screen, a
 ## Privacy and security
 
 - Perch only listens on `127.0.0.1`, so other devices on your network can't reach it.
-- It has no telemetry and no update check. It goes online for one thing: the logos of websites you put on a key. It asks each site itself, and Google's icon service if the site has none.
-- While the PC is locked, no notifications or titles are sent to the tablet.
+- It has no telemetry, and it looks for a new version only when you press the button. By itself it goes online for one thing: the logos of websites you put on a key. It asks each site itself, and Google's icon service if the site has none.
+- While the PC is locked, no notifications, titles or copied texts are sent to the tablet, and the touchpad is off.
+- Copied texts are off until you turn them on. They are kept in memory only, and what a password manager marks as private is left out.
 - The lock screen is a Windows service that runs as SYSTEM, because only that can type on the sign-in screen. It is off until you turn it on. Your PIN is never saved or logged.
 - USB debugging lets the PC control the tablet, and an app on the tablet could use the link to control the PC. Only install apps there that you trust.
 
@@ -127,6 +130,6 @@ Reports from other tablets help the most right now. Bug reports, ideas and pull 
 
 [MIT](LICENSE) © 2026 Aishik Pramanick
 
-Perch includes [coder/websocket](https://github.com/coder/websocket) (ISC), [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (BSD), [Tabler Icons](https://tabler.io/icons) (MIT) and the typeface Hanken Grotesk (SIL Open Font License). Their licenses are in `third_party` and `cmd/perch/web/fonts`.
+Perch includes [coder/websocket](https://github.com/coder/websocket) (ISC), [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (BSD), [Tabler Icons](https://tabler.io/icons) (MIT) and the typeface Hanken Grotesk (SIL Open Font License). The website also uses [Phosphor Icons](https://phosphoricons.com) (MIT) and the typeface Manrope (SIL Open Font License). Their licenses are in `third_party`, `cmd/perch/web/fonts` and `docs/site`.
 
 Perch isn't connected to Microsoft, Google, Adobe or the makers of any other app it can control.

@@ -355,7 +355,7 @@ func (f *Front) handler() http.Handler {
 		switch {
 		case r.URL.Path == "/ping":
 			_, _ = w.Write([]byte("ok"))
-		case s.App && s.State != "open" && (r.Method != "GET" || r.URL.Path == "/screen" || r.URL.Path == "/draw"):
+		case s.App && s.State != "open" && (r.Method != "GET" || r.URL.Path == "/screen" || r.URL.Path == "/draw" || r.URL.Path == "/pad" || r.URL.Path == "/clips"):
 			fail(w, http.StatusLocked, errors.New("The PC is locked."))
 		case s.App:
 			if strings.Contains(r.URL.Path, "/icon/") {

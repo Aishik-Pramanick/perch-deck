@@ -31,9 +31,10 @@ type Key struct {
 }
 
 type Config struct {
-	Keys   []Key  `json:"keys"`
-	Follow []Rule `json:"follow,omitempty"` // pages that open with an app; replaced as a whole
-	Tablet string `json:"tablet"`           // USB serial of the chosen tablet
+	Keys   []Key    `json:"keys"`
+	Follow []Rule   `json:"follow,omitempty"` // pages that open with an app; replaced as a whole
+	NoKits []string `json:"noKits,omitempty"` // ready-made pages that were switched off; replaced as a whole
+	Tablet string   `json:"tablet"`           // USB serial of the chosen tablet
 
 	Autostart  bool     `json:"autostart,omitempty"`
 	Brightness int      `json:"brightness,omitempty"` // percent; 0 leaves the tablet's own setting
@@ -43,6 +44,8 @@ type Config struct {
 	Mode       string   `json:"mode,omitempty"`       // light or dark; empty follows Windows
 	Suggest    bool     `json:"suggest,omitempty"`    // empty top keys still have to be filled with apps
 	Paged      bool     `json:"paged,omitempty"`      // a second page has been offered once
+
+	Clips bool `json:"clips,omitempty"` // copied texts may be shown on the tablet
 
 	Island IslandSettings `json:"island,omitempty"`
 

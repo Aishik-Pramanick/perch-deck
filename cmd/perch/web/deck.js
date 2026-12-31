@@ -251,7 +251,7 @@
       var state = JSON.parse(e.data).state, open = state === 'open';
       if (state === 'off') screenOff();
       lockView.style.visibility = open ? 'hidden' : 'visible';
-      Draw.cover(!open); Screen.cover(!open);
+      Draw.cover(!open); Screen.cover(!open); Mouse.cover(!open); if (!open) Clips.close();
     };
   }
 
@@ -269,7 +269,8 @@
   ev.addEventListener('lights', function (e) { onLights(JSON.parse(e.data)); });
   ev.addEventListener('keys', function (e) { Keys.set(JSON.parse(e.data)); });
   ev.addEventListener('island', function (e) { Island.set(JSON.parse(e.data)); });
-  ev.addEventListener('front', function (e) { Keys.lead(JSON.parse(e.data).page); });
+  ev.addEventListener('front', function (e) { var m = JSON.parse(e.data); Keys.lead(m.page, m.kit); });
+  ev.addEventListener('running', function (e) { Keys.opened(JSON.parse(e.data).keys); });
   // The tablet's app plays the PC's sound itself, next to this page.
   ev.addEventListener('sound', function (e) { if (window.DeckApp && window.DeckApp.sound) window.DeckApp.sound(JSON.parse(e.data).on); });
   ev.addEventListener('off', screenOff);

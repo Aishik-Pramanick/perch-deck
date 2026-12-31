@@ -334,7 +334,7 @@ var Island = (function () {
   }
 
   // On the drawing screen and the PC's screen, a hand is often up there. Notifications stay small and can't be touched.
-  function apart() { return !$('draw').hidden || !$('view').hidden; }
+  function apart() { return !$('draw').hidden || !$('view').hidden || !$('mouse').hidden; }
   function render() {
     var v = open ? paintOpen() : front ? (front.say ? paintFlash(front) : apart() ? paintFlash({ say: front.app + ': ' + front.title, what: front.icon ? (front.icon.charAt(0) === '/' ? front.icon : '/icon/of/' + front.icon) : 'bell' }) : paintBanner(front)) : paintSmall();
     toggle($('bubble'), 'on', bubbled && !open && !front);

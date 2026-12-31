@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"slices"
 	"strings"
@@ -64,25 +65,38 @@ func (s *Store) rules() []Rule {
 	return s.c.Follow // replaced as a whole, never changed in place
 }
 
-// followFront tells the tablet which page belongs to the app in front, or -1 for none.
+// follows is only what followFront needs, since it asks several times a second.
+func (s *Store) follows() Config {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return Config{Follow: s.c.Follow, NoKits: s.c.NoKits} // both are replaced as a whole
+}
+
+// followFront tells the tablet which page belongs to the app in front. It is -1 for none, or for a ready-made one.
 func (a *App) followFront() {
 	match := ""
 	for {
-		rules := a.cfg.rules()
-		if a.stats.watchers() == 0 || len(rules) == 0 {
-			a.sendPage(-1)
+		c := a.cfg.follows()
+		if a.stats.watchers() == 0 || !c.wantsFront() {
+			a.sendPage(-1, "")
 			time.Sleep(700 * time.Millisecond)
 			continue
 		}
 		if m, ok := frontApp(); ok {
 			match = m
 		}
-		a.sendPage(pageFor(rules, match))
+		a.sendPage(c.front(match))
 		time.Sleep(180 * time.Millisecond)
 	}
 }
 
-func (a *App) sendPage(p int) { a.front.send([]byte(fmt.Sprintf(`{"page":%d}`, p))) }
+func (a *App) sendPage(p int, kit string) {
+	if kit != "" {
+		a.front.send([]byte(fmt.Sprintf(`{"page":%d,"kit":%q}`, p, kit)))
+		return
+	}
+	a.front.send([]byte(fmt.Sprintf(`{"page":%d}`, p)))
+}
 
 // named takes the name from the Start menu, where an app is in it.
 func (a *App) named(p Program) Program {
@@ -152,6 +166,7 @@ func (a *App) followRoutes(mux *http.ServeMux) {
 		for _, e := range a.appList() {
 			if e.ID == in.ID {
 				m, err := matchOf(e.ID)
+				log.Printf("%q has windows of %q, %v", e.ID, m, err)
 				if err != nil {
 					fail(w, 409, fmt.Errorf("Windows doesn’t say which program “%s” is. Open it, then choose it here under “Open now”.", e.Name))
 					return

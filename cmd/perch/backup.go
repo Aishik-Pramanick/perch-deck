@@ -20,6 +20,7 @@ type Backup struct {
 	Saved  string            `json:"saved"`
 	Keys   []Key             `json:"keys"`
 	Follow []Rule            `json:"follow"`
+	NoKits []string          `json:"noKits,omitempty"`
 	Draw   *DrawSettings     `json:"draw,omitempty"`
 	Island IslandSettings    `json:"island"`
 	Color  string            `json:"color"`
@@ -31,7 +32,7 @@ const keepCopies = 14 // one for each day something changed
 
 func (a *App) backup() Backup {
 	c := a.cfg.get()
-	return Backup{version, time.Now().Format("2006-01-02 15:04"), c.Keys, append([]Rule{}, c.Follow...), c.Draw, c.Island, c.Color, c.Mode, c.Memo}
+	return Backup{version, time.Now().Format("2006-01-02 15:04"), c.Keys, append([]Rule{}, c.Follow...), c.NoKits, c.Draw, c.Island, c.Color, c.Mode, c.Memo}
 }
 
 func (b Backup) check() (Backup, error) {
@@ -67,7 +68,7 @@ func (a *App) restore(b Backup) error {
 	}
 	err = a.cfg.update(func(c *Config) {
 		c.Keys, c.Follow, c.Draw, c.Island, c.Color, c.Mode = b.Keys, b.Follow, b.Draw, b.Island, b.Color, b.Mode
-		c.Suggest, c.Paged = false, true
+		c.Suggest, c.Paged, c.NoKits = false, true, b.NoKits
 		if b.Memo != nil {
 			c.Memo = b.Memo
 		}

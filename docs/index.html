@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perch: your old tablet as a touch deck for Windows</title>
+<meta name="description" content="Perch turns an old Android tablet into a touch deck for your Windows PC, with your apps, shortcuts, sound and live stats. One USB cable, free and open source. Try it in your browser.">
+<link rel="canonical" href="https://aishik-pramanick.github.io/perch-deck/">
+<link rel="icon" href="images/logo.png">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website"><meta property="og:title" content="Perch: your old tablet as a touch deck for Windows"><meta property="og:description" content="Your apps, shortcuts, sound and live stats, one tap away. One USB cable, free and open source."><meta property="og:url" content="https://aishik-pramanick.github.io/perch-deck/"><meta property="og:image" content="https://aishik-pramanick.github.io/perch-deck/images/social.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="site/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Perch", "operatingSystem": "Windows 11", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://aishik-pramanick.github.io/perch-deck/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which tablets work?", "acceptedAnswer": {"@type": "Answer", "text": "Any Android tablet with Android 5 or later should work, and 8 inches or more is comfortable. Perch was made on a Lenovo Tab M10 HD from 2020. If you try another one, please tell us how it went. iPads do not work."}}, {"@type": "Question", "name": "Is my old tablet fast enough?", "acceptedAnswer": {"@type": "Answer", "text": "Very likely. The PC does the work, and the tablet only shows one light page. That is why a tablet that struggles with everything else still feels quick here."}}, {"@type": "Question", "name": "Do I need a wireless network?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs through the USB cable, which also charges the tablet. Other devices on your network cannot reach Perch at all."}}, {"@type": "Question", "name": "Why does Windows warn me about the download?", "acceptedAnswer": {"@type": "Answer", "text": "Perch is not signed, because a certificate costs money every year. Choose More info, then Run anyway. The code is public, so you can also build the program yourself."}}, {"@type": "Question", "name": "Is USB debugging safe?", "acceptedAnswer": {"@type": "Answer", "text": "It lets your PC control the tablet over the cable. Allow it only for computers you trust, and only install apps on the tablet that you trust, because an app there could use the same link."}}, {"@type": "Question", "name": "What happens to the tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Perch becomes its start screen and turns off its lock screen, so use a tablet you can spare. Nothing is deleted. The button called Stop using it puts everything back."}}, {"@type": "Question", "name": "Can it unlock my PC?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you turn that on. The tablet then shows a keypad while the PC is locked. Your PIN goes straight to the Windows sign in screen and is never saved."}}, {"@type": "Question", "name": "Does Perch collect anything?", "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account and no tracking. It goes online for the logos of websites you put on a key, and to look for a new version when you press the button."}}, {"@type": "Question", "name": "Does it work with Windows 10 or a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "It is made for Windows 11 and only tested there. There is no version for Mac or Linux."}}]}]}</script>
+</head>
+<body>
+<a class="skip body-4" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-github" viewBox="0 0 256 256"><path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"/></symbol><symbol id="i-down" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></symbol><symbol id="i-caret" viewBox="0 0 256 256"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol><symbol id="i-arrow" viewBox="0 0 256 256"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></symbol><symbol id="i-usb" viewBox="0 0 256 256"><path d="M252.44,121.34l-48-32A8,8,0,0,0,192,96v24H72V72h33a32,32,0,1,0,0-16H72A16,16,0,0,0,56,72v48H8a8,8,0,0,0,0,16H56v48a16,16,0,0,0,16,16h32v8a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16V176a16,16,0,0,0-16-16H120a16,16,0,0,0-16,16v8H72V136H192v24a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM136,48a16,16,0,1,1-16,16A16,16,0,0,1,136,48ZM120,176h32v32H120Zm88-30.95V111l25.58,17Z"/></symbol><symbol id="i-lock" viewBox="0 0 256 256"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol><symbol id="i-eye" viewBox="0 0 256 256"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></symbol><symbol id="i-undo" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol><symbol id="i-expand" viewBox="0 0 256 256"><path d="M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z"/></symbol><symbol id="i-brush" viewBox="0 0 256 256"><path d="M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM92,208H34.63C41.38,198.41,48,183.92,48,164a44,44,0,1,1,44,44Zm32.42-94.45q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z"/></symbol><symbol id="i-mouse" viewBox="0 0 256 256"><path d="M144,16H112A64.07,64.07,0,0,0,48,80v96a64.07,64.07,0,0,0,64,64h32a64.07,64.07,0,0,0,64-64V80A64.07,64.07,0,0,0,144,16Zm48,160a48.05,48.05,0,0,1-48,48H112a48.05,48.05,0,0,1-48-48V80a48.05,48.05,0,0,1,48-48h32a48.05,48.05,0,0,1,48,48ZM136,64v48a8,8,0,0,1-16,0V64a8,8,0,0,1,16,0Z"/></symbol><symbol id="i-music" viewBox="0 0 256 256"><path d="M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V110.25l112-28v51.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216ZM88,93.75V62.25l112-28v31.5ZM180,184a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z"/></symbol><symbol id="i-bell" viewBox="0 0 256 256"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol></svg>
+<header id="nav"><nav aria-label="Main">
+  <a class="brand title-3" href="#top"><img src="images/logo.png" width="24" height="24" alt="">Perch</a>
+  <div class="links title-4"><a href="#demo">Demo</a><a href="#features">Features</a><a href="#setup">Setup</a><a href="#questions">Questions</a><a href="https://github.com/Aishik-Pramanick/perch-deck">GitHub</a></div>
+  <a class="btn button-sm" href="https://github.com/Aishik-Pramanick/perch-deck/releases/latest">Download</a>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="panel" aria-label="Menu"><i></i><i></i></button>
+</nav></header>
+<div id="panel" hidden><a class="heading-4" href="#demo">Demo</a><a class="heading-4" href="#features">Features</a><a class="heading-4" href="#setup">Setup</a><a class="heading-4" href="#questions">Questions</a><a class="heading-4" href="https://github.com/Aishik-Pramanick/perch-deck">GitHub</a></div>
+<main id="main">
+<section id="top">
+  <h1 class="heading-1">Put your old tablet <br>to work beside your PC</h1>
+  <p class="lead title-2">Perch turns it into a touch deck for Windows. Your apps, shortcuts, sound and live stats are one tap away, over a single USB cable.</p>
+  <a class="btn button-md" href="https://github.com/Aishik-Pramanick/perch-deck/releases/latest"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download Perch</a>
+  <p class="caption-2">Free and open source. For Windows 11 and tablets with Android 5 or later.</p>
+</section>
+<section id="demo" aria-label="Demo">
+  <div id="stage">
+    <div id="pcside">
+      <div id="monitor"><div id="screen"><div id="desk" aria-hidden="true"></div></div></div><i id="neck"></i><i id="foot"></i>
+      <p class="caption-2">This PC is made up.</p>
+    </div>
+    <div id="tabside">
+      <div id="tablet"><div id="glass"><iframe src="demo/index.html" title="Perch on a tablet. You can use it here." loading="eager" allow="autoplay"></iframe><i id="shade"></i></div></div>
+      <p class="caption-2">The tablet runs the real deck. Tap, swipe and hold.<a href="demo/index.html"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg>Full screen</a></p>
+    </div>
+    <svg id="cable" aria-hidden="true"><path/><path/><rect width="24" height="16" rx="4"/></svg>
+  </div>
+  <div id="tries"><p class="title-4">Try this</p>
+    <button type="button" class="button-sm" data-do="open" data-name="Photo editor"><svg class="i" aria-hidden="true"><use href="#i-brush"/></svg>Open the photo editor</button>
+    <button type="button" class="button-sm" data-do="pad"><svg class="i" aria-hidden="true"><use href="#i-mouse"/></svg>Move the pointer</button>
+    <button type="button" class="button-sm" data-do="song"><svg class="i" aria-hidden="true"><use href="#i-music"/></svg>Play the next song</button>
+    <button type="button" class="button-sm" data-do="note"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Receive a message</button>
+  </div>
+</section>
+<section id="features">
+  <h2 class="heading-2">The things you reach for, always in reach</h2>
+  <div class="feats">
+    <article class="wide"><img src="images/pages.png" width="1600" height="1000" loading="lazy" alt="The deck with keys for Photoshop"><div><h3 class="heading-5">The right keys, by themselves</h3><p class="body-3">Open Photoshop, Premiere Pro or Excel, and the tablet turns to a ready made page for it. Go back to your browser, and your own page returns.</p></div></article>
+    <article><img src="images/touchpad.png" width="1600" height="1000" loading="lazy" alt="The touchpad above a keyboard"><div><h3 class="heading-5">A touchpad and a full keyboard</h3><p class="body-3">Move, scroll, zoom and type from the sofa. Every key of a PC keyboard is there, with Shift, Ctrl and Alt that you can hold.</p></div></article>
+    <article><img src="images/sound.png" width="1600" height="1000" loading="lazy" alt="A volume for each app"><div><h3 class="heading-5">Every sound under your finger</h3><p class="body-3">Turn the music down without touching the call. Switch from speakers to headphones, or let the tablet play the sound itself.</p></div></article>
+    <article><img src="images/island.png" width="1600" height="1000" loading="lazy" alt="The island with a song and a timer"><div><h3 class="heading-5">What is playing, and who wrote</h3><p class="body-3">Songs, videos, notifications and a timer live in one small pill at the top. Tap it to see more.</p></div></article>
+    <article><img src="images/drawing.png" width="1600" height="1000" loading="lazy" alt="Drawing with keys at the side"><div><h3 class="heading-5">Draw on it like a pen tablet</h3><p class="body-3">Windows sees a real pen, and the keys beside the picture are yours to choose.</p></div></article>
+  </div>
+  <p class="more body-3">There is more: brightness for every monitor, 197 ready made actions, chains of steps, any PC screen on the tablet, and a dot on the apps that are open. <a href="https://github.com/Aishik-Pramanick/perch-deck/blob/main/docs/guide.md">The guide</a> has it all.</p>
+</section>
+<section id="line"><p class="heading-2" id="tagline">The tablet in your drawer still has a good screen. It only needed something useful to show.</p></section>
+<section id="setup">
+  <h2 class="heading-2">Ready in three steps</h2>
+  <ol>
+    <li><b class="heading-5">1</b><h3 class="title-1">Open Perch on the PC</h3><p class="body-3">Unpack the download and start Perch. It gets the one free tool from Google that it needs when you press Install it.</p></li>
+    <li><b class="heading-5">2</b><h3 class="title-1">Allow the PC on the tablet</h3><p class="body-3">Tap the build number in the tablet settings seven times, then turn on USB debugging.</p></li>
+    <li><b class="heading-5">3</b><h3 class="title-1">Plug it in</h3><p class="body-3">Press Use beside the name of your tablet. From then on everything updates over the cable, by itself.</p></li>
+  </ol>
+</section>
+<section id="trust">
+  <h2 class="heading-4">Nothing leaves your desk</h2>
+  <ul>
+    <li><svg class="i" aria-hidden="true"><use href="#i-usb"/></svg><p class="body-3"><b class="body-1">Only the cable.</b> Perch listens on this PC alone, so nobody on your network can reach it.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><p class="body-3"><b class="body-1">No account, no tracking.</b> There is no server behind it. Every line of code is public.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><p class="body-3"><b class="body-1">Quiet while locked.</b> When the PC is locked, no notifications and no titles reach the tablet.</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><p class="body-3"><b class="body-1">Easy to undo.</b> One button gives the tablet its own start screen and settings back.</p></li>
+  </ul>
+</section>
+<section id="questions">
+  <h2 class="heading-2">Questions</h2>
+  <div>
+    <details><summary class="title-2">Which tablets work?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">Any Android tablet with Android 5 or later should work, and 8 inches or more is comfortable. Perch was made on a Lenovo Tab M10 HD from 2020. If you try another one, please tell us how it went. iPads do not work.</p></details>
+    <details><summary class="title-2">Is my old tablet fast enough?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">Very likely. The PC does the work, and the tablet only shows one light page. That is why a tablet that struggles with everything else still feels quick here.</p></details>
+    <details><summary class="title-2">Do I need a wireless network?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">No. Everything runs through the USB cable, which also charges the tablet. Other devices on your network cannot reach Perch at all.</p></details>
+    <details><summary class="title-2">Why does Windows warn me about the download?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">Perch is not signed, because a certificate costs money every year. Choose More info, then Run anyway. The code is public, so you can also build the program yourself.</p></details>
+    <details><summary class="title-2">Is USB debugging safe?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">It lets your PC control the tablet over the cable. Allow it only for computers you trust, and only install apps on the tablet that you trust, because an app there could use the same link.</p></details>
+    <details><summary class="title-2">What happens to the tablet?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">Perch becomes its start screen and turns off its lock screen, so use a tablet you can spare. Nothing is deleted. The button called Stop using it puts everything back.</p></details>
+    <details><summary class="title-2">Can it unlock my PC?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">Yes, if you turn that on. The tablet then shows a keypad while the PC is locked. Your PIN goes straight to the Windows sign in screen and is never saved.</p></details>
+    <details><summary class="title-2">Does Perch collect anything?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">No. There is no account and no tracking. It goes online for the logos of websites you put on a key, and to look for a new version when you press the button.</p></details>
+    <details><summary class="title-2">Does it work with Windows 10 or a Mac?<svg class="i" aria-hidden="true"><use href="#i-caret"/></svg></summary><p class="body-3">It is made for Windows 11 and only tested there. There is no version for Mac or Linux.</p></details>
+  </div>
+</section>
+<section id="end">
+  <img src="images/logo.png" width="96" height="96" alt="">
+  <h2 class="heading-2">Find the tablet, <br>then find a cable</h2>
+  <a class="btn button-md" href="https://github.com/Aishik-Pramanick/perch-deck/releases/latest"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download Perch</a>
+  <p class="caption-2">Free and open source. For Windows 11 and tablets with Android 5 or later.</p>
+</section>
+</main>
+<footer class="caption-2">
+  <p>Perch by <a href="https://github.com/Aishik-Pramanick">Aishik Pramanick</a>. Not connected to Microsoft, Google or Adobe.</p>
+  <nav aria-label="More"><a href="https://github.com/Aishik-Pramanick/perch-deck">GitHub</a><a href="https://github.com/Aishik-Pramanick/perch-deck/blob/main/docs/guide.md">Guide</a><a href="https://github.com/Aishik-Pramanick/perch-deck/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/Aishik-Pramanick/perch-deck#privacy-and-security">Privacy</a><a href="https://github.com/Aishik-Pramanick/perch-deck/blob/main/LICENSE">License</a></nav>
+</footer>
+<script src="site/stage.js"></script>
+</body>
+</html>

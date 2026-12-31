@@ -155,10 +155,12 @@ func (a *App) arrange(w http.ResponseWriter, r *http.Request) {
 	reply(w, map[string]int{"rev": a.rev()})
 }
 
+var memoNames = []string{"together", "tip", "padspeed", "padkeys", "kittip"}
+
 // memo keeps small things for the tablet, whose own browser storage is off.
 func (a *App) memo(w http.ResponseWriter, r *http.Request) {
 	var in struct{ Name, Value string }
-	if json.NewDecoder(r.Body).Decode(&in) != nil || (in.Name != "together" && in.Name != "tip") || len(in.Value) > 200 {
+	if json.NewDecoder(r.Body).Decode(&in) != nil || !slices.Contains(memoNames, in.Name) || len(in.Value) > 200 {
 		fail(w, 400, fmt.Errorf("That can't be kept."))
 		return
 	}

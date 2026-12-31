@@ -60,6 +60,8 @@ type Link struct {
 	bare     bool        // in the service: link only, never install or change anything
 	helped   func() bool // the service runs the USB server, so it survives signing out
 
+	tools toolSetup
+
 	prepared bool // the tablet's settings have been looked after since Perch started
 
 	linkedAfter atomic.Int64 // milliseconds from start to the first time the deck was opened

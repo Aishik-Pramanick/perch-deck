@@ -24,6 +24,6 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: The last lines of the log
-      description: "It is at %APPDATA%\\PC Deck\\log.txt. Look through it first: it can hold names of your apps, monitors and websites."
+      label: The report
+      description: "In the settings, under General, press “Copy report” and paste it here. Look through it first: it can hold names of your apps, monitors and websites. If Perch doesn't start, take the last lines of %APPDATA%\\PC Deck\\log.txt."
       render: text

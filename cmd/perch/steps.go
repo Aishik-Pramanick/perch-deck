@@ -56,6 +56,9 @@ func checkSteps(target string) (string, error) {
 		if err := checkKey(s); err != nil {
 			return "", err
 		}
+		if s.Kind == "action" && tabletActions[s.Target] {
+			return "", errors.New("That happens on the tablet, so it needs a key of its own.")
+		}
 	}
 	b, _ := json.Marshal(steps)
 	return string(b), nil
@@ -81,7 +84,7 @@ func needsAsking(k Key) bool {
 func (a *App) perform(k Key) (say, sign string, err error) {
 	switch k.Kind {
 	case "app", "open":
-		err = openTarget(k.Target)
+		_, err = a.open(k.Target, false)
 	case "action":
 		say, sign, err = a.doAction(k.Target)
 		a.stats.poke()
@@ -157,9 +160,14 @@ func (a *App) runSteps(k Key) (say, sign string, err error) {
 			if !opened {
 				before = frontWindow()
 			}
-			opened = true
+			var stayed bool
+			if stayed, err = a.open(s.Target, true); err == nil {
+				say, sign, opened = "", "", !stayed || opened
+				continue
+			}
+		} else {
+			say, sign, err = a.perform(s)
 		}
-		say, sign, err = a.perform(s)
 		if err != nil {
 			log.Printf("step %d of %s: %v", i+1, k.Label, err)
 			return "", "", fmt.Errorf("Step %d didn't work. %w", i+1, err)

@@ -6,6 +6,8 @@ var Keys = (function () {
   // Each place holds a key the PC knows by its number, an app from the drawer, or nothing.
   var top = [], rev = 0, waiting = null, before = '', editing = false, page = 0;
   var frame = $('pages'), pages = $('track'), dots = $('dots');
+  // A ready-made page for the app in front. It stands behind the own pages and leaves with its app.
+  var kits = {}, kit = '', leaves = null;
 
   // ---- drawing them ----
   var mic = null, micKeys = [];
@@ -49,6 +51,7 @@ var Keys = (function () {
     var el = make('button', 'key'), label = make('b'), a = art(t), k = t.k || {};
     el.type = 'button'; label.textContent = t.app ? t.app.label : k.label;
     el.appendChild(a); el.appendChild(label);
+    if (t.from !== undefined) { els[t.from] = el; if (open[t.from]) el.classList.add('open'); }
     if (editing && hold) return el;
     if (k.action === 'micmute') micKeys.push({ el: el, art: a, label: label });
     var asked = false, timer;
@@ -64,11 +67,23 @@ var Keys = (function () {
       if (k.kind === 'steps') { // this can take a while, and another tap stops it
         clearTimeout(el.wait); el.wait = setTimeout(function () { el.classList.add('runs'); label.textContent = 'Tap to stop'; }, 900);
       }
-      U.post('/key/' + t.from).then(function (r) { if (r.say) U.toast(r.say, 1900, r.sign || 'info'); return r; }).catch(U.oops).then(function (r) {
+      U.post(t.kit ? '/kit/' + t.kit + '/' + t.n : '/key/' + t.from).then(function (r) { if (r.show) go2(r.show); else if (r.say) U.toast(r.say, 1900, r.sign || 'info'); return r; }).catch(U.oops).then(function (r) {
         if (k.kind === 'steps' && !(r && r.say === 'Stopped')) { clearTimeout(el.wait); el.classList.remove('runs'); label.textContent = k.label; }
       });
     }, hold, look);
     return el;
+  }
+  // Some keys open something here and do nothing on the PC.
+  function go2(what) {
+    var f = { showpad: Mouse.open, showclips: Clips.open, showdraw: Draw.open, showscreen: Screen.open, showapps: function () { drawer(-1); } }[what];
+    if (f) f();
+  }
+  // Keys of apps that are open on the PC carry a dot.
+  var open = {}, els = {};
+  function opened(list) {
+    var now = {};
+    list.forEach(function (n) { now[n] = true; });
+    U.calm('open', function () { open = now; for (var n in els) toggle(els[n], 'open', !!open[n]); });
   }
   function slotEl(i) {
     var t = top[i], el;
@@ -108,7 +123,8 @@ var Keys = (function () {
       p.id = 'empty'; p.textContent = 'No apps here yet. Tap All apps, then hold an app to add it.';
       pages.appendChild(p);
     } else for (i = 0; i < n; i++) addPage(i);
-    drawDots(n); paintMic(); go(Math.min(page, n - 1), true);
+    if (kit && !editing) addKit();
+    drawDots(); paintMic(); go(page, true);
   }
   function addPage(i) {
     var s = make('section', 'page');
@@ -124,7 +140,31 @@ var Keys = (function () {
     var n = count();
     while (top.length < n * PER) top.push(null);
     while (pages.children.length < n) addPage(pages.children.length);
-    drawDots(n);
+    drawDots();
+  }
+
+  // ---- a ready-made page ----
+  function kitPage() { return pages.querySelector('.kit'); }
+  function addKit() {
+    var s = make('section', 'page kit'), id = kit, old = kitPage();
+    s.setAttribute('aria-label', kits[id].name);
+    kits[id].keys.forEach(function (k, n) {
+      s.appendChild(keyEl({ k: k, kit: id, n: n }, function () { U.toast('This page comes with Perch. You can change it on the PC, under Keys.', 4600); }, function (on) { press(n, on); }));
+    });
+    if (old) pages.replaceChild(s, old); else pages.appendChild(s);
+  }
+  function showKit(id) {
+    clearTimeout(leaves);
+    if (kit === id && kitPage()) return;
+    kit = id; addKit(); drawDots();
+    if (U.memo('kittip') !== '1') { U.memo('kittip', '1'); U.toast(kits[id].name + ' has a page of its own. Swipe for yours.', 5200, '/icon/kit/' + id); }
+  }
+  function dropKit() {
+    var s = kitPage(); clearTimeout(leaves); kit = '';
+    if (!s) return;
+    var there = page === pages.children.length - 1;
+    pages.removeChild(s); drawDots();
+    if (there) go(home, true);
   }
 
   // ---- pages ----
@@ -143,13 +183,18 @@ var Keys = (function () {
     shift(-page * width(), !now);
     showDot();
   }
-  function drawDots(n) {
-    var row = $('dotrow');
+  function drawDots() {
+    var row = $('dotrow'), own = count(), n = own + (kit && !editing ? 1 : 0);
     row.innerHTML = '';
     for (var i = 0; i < n; i++) (function (i) {
       var d = make('button');
-      d.type = 'button'; d.setAttribute('aria-label', 'Page ' + (i + 1));
+      d.type = 'button'; d.setAttribute('aria-label', i < own ? 'Page ' + (i + 1) : kits[kit].name);
       if (editing && i === n - 1 && !filled(i)) d.className = 'new';
+      if (i === own) {
+        var im = make('img');
+        d.className = 'kitdot'; im.alt = ''; im.onerror = function () { d.innerHTML = glyph('app'); }; im.src = '/icon/kit/' + kit;
+        d.appendChild(im);
+      }
       pressable(d, function () { go(i); });
       row.appendChild(d);
     })(i);
@@ -157,14 +202,16 @@ var Keys = (function () {
     showDot();
   }
   function filled(p) { return top.slice(p * PER, p * PER + PER).some(Boolean); }
-  function showDot() { $('dotnow').style.transform = 'translate(' + (page - (dots.count - 1) / 2) * 1.6 * rem + 'px, 0)'; dots.dataset.page = page; }
+  function showDot() { $('dotnow').style.transform = 'translate(' + (page - (dots.count - 1) / 2) * 1.6 * rem + 'px, 0)'; dots.dataset.page = page; toggle(dots, 'onkit', !!kit && page === dots.count - 1); }
   // An app on the PC can have a page of its own. It comes with the app, and the page from before comes back
   // afterwards, unless somebody has turned the page in the meantime.
-  var leadTo = -1, led = -1, home = 0, late = false;
-  function lead(p) {
-    leadTo = p; late = editing || !!pull || isUp || !last;
+  var leadTo = -1, leadKit = '', led = -1, home = 0, late = false;
+  function lead(p, id) {
+    leadTo = p; leadKit = id || ''; late = editing || !!pull || isUp || !last;
     if (late) return;
-    if (p >= 0 && p < pages.children.length && filled(p)) {
+    if (kits[leadKit]) { showKit(leadKit); p = pages.children.length - 1; }
+    else { if (!(p >= 0 && p < count() && filled(p))) p = -1; if (kit) { clearTimeout(leaves); leaves = setTimeout(dropKit, 340); } } // once it has slid away
+    if (p >= 0) {
       if (led < 0) home = page;
       led = p;
       if (page !== p) go(p);
@@ -173,7 +220,7 @@ var Keys = (function () {
       if (stayed && home !== page) go(home);
     }
   }
-  function catchUp() { if (late) setTimeout(function () { if (late) lead(leadTo); }, 350); }
+  function catchUp() { if (late) setTimeout(function () { if (late) lead(leadTo, leadKit); }, 350); }
 
   // A flick turns the page, and so does a slow pull past a fifth of it. Swiping up opens the drawer, as on a
   // phone. While arranging, a finger on a key moves that key instead.
@@ -228,6 +275,7 @@ var Keys = (function () {
   document.addEventListener('pointerdown', awake);
   function edit(redraw) {
     if (editing) return;
+    if (kit) { dropKit(); led = -1; late = true; }
     before = refs(); editing = true;
     toggle($('deck'), 'editing', true);
     if (redraw) draw();
@@ -428,16 +476,16 @@ var Keys = (function () {
     });
   }
   function apply(m) {
-    rev = m.rev;
+    rev = m.rev; kits = m.kits || {}; els = {};
     var all = m.keys.map(function (k, i) { return k.kind ? { from: i, k: k } : null; });
     top = all.slice(0, PER).concat(all.slice(PER + SMALL));
     $('small').innerHTML = ''; micKeys = [];
     all.slice(PER, PER + SMALL).forEach(function (t) { $('small').appendChild(t ? keyEl(t) : make('div', 'key gap')); });
     draw();
-    if (led < 0) lead(leadTo);
+    if (led < 0) lead(leadTo, leadKit);
   }
   return {
-    set: set, lead: lead, mic: function (v) { mic = v; paintMic(); }, fit: function (r) { rem = r; go(page, true); },
+    set: set, lead: lead, opened: opened, mic: function (v) { mic = v; paintMic(); }, fit: function (r) { rem = r; go(page, true); },
     appsChanged: function () { load().catch(function () { }); }
   };
 })();

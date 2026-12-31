@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -132,23 +131,8 @@ func frontWindow() uintptr { h, _, _ := pFront.Call(); return h }
 func openApps() []Program {
 	seen, out := map[string]bool{}, []Program{}
 	for _, h := range windowsIn(0) {
-		const owner, exStyle, toolWindow, cloakedAttr = 4, -20, 0x80, 14
-		if v, _, _ := pVisible.Call(uintptr(h)); v == 0 {
+		if !onTaskbar(h) {
 			continue
-		}
-		if n, _, _ := pTitleLen.Call(uintptr(h)); n == 0 {
-			continue
-		}
-		if o, _, _ := pOwner.Call(uintptr(h), owner); o != 0 {
-			continue
-		}
-		index := exStyle
-		if s, _, _ := pWinLong.Call(uintptr(h), uintptr(index)); s&toolWindow != 0 {
-			continue
-		}
-		var cloaked uint32
-		if windows.DwmGetWindowAttribute(h, cloakedAttr, unsafe.Pointer(&cloaked), 4) == nil && cloaked != 0 {
-			continue // asleep, or on another desktop
 		}
 		class := classOf(h)
 		if class == "Progman" || class == "WorkerW" || shellClasses[class] || pidOf(h) == uint32(os.Getpid()) {
@@ -292,7 +276,6 @@ func matchOf(id string) (string, error) {
 	if exe == "" {
 		exe = exeName.FindString(rest)
 	}
-	log.Printf("app %q runs %q", id, target)
 	switch strings.ToLower(exe) {
 	case "", "update.exe", "explorer.exe", "cmd.exe", "powershell.exe", "rundll32.exe", "mmc.exe", "launcher.exe":
 		return "", errors.New("a launcher")

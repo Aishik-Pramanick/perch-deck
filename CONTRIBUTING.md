@@ -10,7 +10,7 @@ Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## The log
 
-For a bug, please add the last lines of `%APPDATA%\PC Deck\log.txt`. Look through them first: they can hold names of your apps, monitors and websites.
+For a bug, please press "Copy report" in the settings, under General, and paste it. If Perch doesn't start, add the last lines of `%APPDATA%\PC Deck\log.txt`. Look through them first: they can hold names of your apps, monitors and websites.
 
 ## Without Windows or a tablet
 
@@ -36,6 +36,10 @@ The PC program is in `cmd/perch`, and the Android app is in `tablet`. In `cmd/pe
 | `main.go`, `server.go`, `config.go` | start, the two local addresses, settings |
 | `link.go` | everything over `adb`: connect, install, clean up |
 | `actions.go`, `actions_windows.go` | the list of actions. A shortcut needs one line here and a picture in `web/signs.js` |
+| `kit.go`, `follow.go` | ready-made pages, and pages of one's own that follow an app |
+| `switch*.go` | which apps are open, and bringing them to the front |
+| `pad*.go`, `clips*.go` | the touchpad, the keyboard and the copied texts |
+| `help.go`, `crash*.go`, `tools.go` | new versions, reports, starting again after a crash, installing `adb` |
 | `stats.go`, `procs*.go` | CPU, GPU, memory, network |
 | `sound*.go`, `stage.go`, `listen*.go` | volumes, outputs, the tablet as a speaker |
 | `island*.go`, `peek*.go` | media and notifications |
@@ -43,6 +47,12 @@ The PC program is in `cmd/perch`, and the Android app is in `tablet`. In `cmd/pe
 | `lock.go`, `service_windows.go` | the lock screen service |
 | `web/` | the deck, the settings and the lock screen. Plain JavaScript, no build step |
 | `other.go` | stand-ins for everything that needs Windows |
+
+The website <https://aishik-pramanick.github.io/perch-deck/> is in `docs`. Its demo is the real deck with a made-up PC behind it, in `docs/demo/pc.js`. After a change to the deck, copy it there with:
+
+```sh
+UPDATE_DEMO=1 go test -run TestDemoIsCurrent ./cmd/perch
+```
 
 ## Tests
 
