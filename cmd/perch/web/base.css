@@ -1,0 +1,24 @@
+@font-face { font-family: Hanken; src: url(fonts/hanken.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Hanken; src: url(fonts/hanken-ext.woff2) format("woff2"); font-weight: 100 900; unicode-range: U+100-130, U+132-151, U+154-1F9, U+1FC-2BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+/* theme.js sets every colour from the Windows theme. */
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--ink); font-family: Hanken, "Segoe UI", Roboto, sans-serif; font-weight: 400; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: .18rem solid var(--ink); outline-offset: .15rem; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+svg .solid { fill: currentColor; }
+.stage { background: radial-gradient(53.75rem 26.25rem at 72% -8%, var(--glow), var(--glow2) 48%, rgba(0, 0, 0, 0) 74%), radial-gradient(43.75rem 26.25rem at 4% 108%, var(--glow3), rgba(0, 0, 0, 0) 70%), var(--bg); }
+.card { background: var(--card); box-shadow: inset 0 0 0 .0625rem var(--hair); border-radius: .875rem; position: relative; overflow: hidden; }
+/* A level that is dragged: the fill moves by transform, so the tablet only has to shift a picture. */
+.bar { position: relative; border-radius: .5625rem; background: var(--track); overflow: hidden; cursor: pointer; }
+.bar i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(90deg, var(--low), var(--mid) 45%, var(--high)); border-right: .25rem solid var(--edge); will-change: transform; }
+.bar::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--tick) 0 .0625rem, transparent .0625rem .625rem); }
+.muted .bar i { background: var(--dim); }
+/* Tiles stand in where Windows has no icon to give: websites and shortcuts. */
+.tile { display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.c0 { background: #2F6FE0; color: #fff; } .c1 { background: #C93A66; color: #fff; } .c2 { background: #FFD98A; color: #4A2F00; }
+.c3 { background: #E9E2FF; color: #40318A; } .c4 { background: #4E6478; color: #fff; } .c5 { background: #FF9B62; color: #3A1405; }

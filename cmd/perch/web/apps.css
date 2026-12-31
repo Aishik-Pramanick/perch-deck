@@ -1,0 +1,82 @@
+/* Pages of keys. Only the track moves, as one picture, so a slow tablet can follow the finger. */
+#pages { position: relative; overflow: hidden; contain: layout paint; touch-action: none; min-width: 0; }
+#track { display: flex; height: 100%; will-change: transform; }
+.page { flex: 0 0 100%; min-width: 0; margin-right: .625rem; contain: layout paint style; }
+.ic { display: block; width: 3.5rem; height: 3.5rem; flex: none; background-repeat: no-repeat; }
+.ic.keys { background-image: var(--sheet-keys); }
+.ic.apps { background-image: var(--sheet-apps); }
+#small .ic { transform: scale(.536); transform-origin: 0 0; }
+#applist::-webkit-scrollbar { display: none; }
+#empty { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.4rem; line-height: 1.5; padding: 0 12rem; }
+#dots { position: relative; }
+#dotrow { display: flex; justify-content: center; align-items: center; height: 100%; }
+#dots button { position: relative; width: .5rem; height: .5rem; border-radius: .25rem; margin: 0 .55rem; background: var(--dim); }
+#dots button::before { content: ""; position: absolute; left: -.55rem; right: -.55rem; top: -.95rem; bottom: -.95rem; }
+#dots .new { background: none; box-shadow: inset 0 0 0 .1rem var(--mark); }
+#dotnow { position: absolute; left: 50%; top: 50%; width: 1.4rem; height: .5rem; margin: -.25rem 0 0 -.7rem; border-radius: .25rem; background: var(--mark); will-change: transform; transition: transform .3s cubic-bezier(.3, 1.3, .5, 1); pointer-events: none; }
+#touch { position: absolute; left: 0; top: 0; width: calc((58rem - 2.5rem) / 6); height: 7.5rem; border-radius: .875rem; background: var(--lit); opacity: 0; will-change: transform, opacity; pointer-events: none; }
+
+/* Arranging them */
+#edithint { display: none; font-size: 1.25rem; font-weight: 500; }
+.editing #edithint { display: block; }
+.editing #facts, .editing #more { display: none; }
+.editing #done { display: block; }
+.editing #small, .editing #stats, .editing #lights, .editing #sound { opacity: .35; pointer-events: none; }
+.editing .page .key { position: relative; box-shadow: inset 0 0 0 .0625rem var(--line); }
+.editing .page .plus { opacity: 1; color: var(--mark); box-shadow: inset 0 0 0 .0625rem var(--hair); }
+.plus svg { width: 1.75rem; height: 1.75rem; }
+.x { position: absolute; right: .4rem; top: .4rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--press); display: flex; align-items: center; justify-content: center; }
+.x::before { content: ""; position: absolute; left: -.6rem; right: -.4rem; top: -.4rem; bottom: -.6rem; }
+.x svg { width: 1.2rem; height: 1.2rem; stroke-width: 2.2; }
+.x.down { background: var(--hotfill); color: var(--hotink); }
+.editing .page .hole { opacity: .25; }
+.editing .page .over { box-shadow: inset 0 0 0 .16rem var(--mark); }
+.editing .page .fresh { box-shadow: inset 0 0 0 .16rem var(--mark); }
+.flying { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; background: var(--sheet) !important; box-shadow: 0 0 0 .1rem var(--mark), 0 .8rem 1.6rem rgba(0, 0, 0, .35) !important; }
+
+/* Every app. The screen waits below, drawn and ready. It must stay a normal, scrollable screen down there:
+   with pointer-events off, or with contain on each app, the old browser draws all of it anew at every opening.
+   #drawer only moves and has no picture of its own, for the same reason. */
+#drawer { transform: translate3d(0, 100%, 0); will-change: transform, opacity; position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; }
+#everyapp { will-change: transform; contain: layout paint style; width: 100%; height: 100%; padding: .875rem calc((100% - 77.5rem) / 2) 1.125rem; display: grid; grid-template: 3.625rem 43.75rem / 58rem 18.875rem; grid-gap: .625rem; align-content: center; }
+#drawer header { justify-content: flex-start; }
+#drawer h2 { position: static; font-size: 1.75rem; line-height: 2.2rem; font-weight: 400; margin-left: 1.25rem; }
+#drawerback { height: 3.375rem; padding: 0 1.4rem 0 .9rem; border-radius: .875rem; background: var(--act); box-shadow: inset 0 0 0 .0625rem var(--hair); display: flex; align-items: center; font-size: 1.1875rem; }
+#drawerback b { font-weight: 500; }
+#drawerback svg { width: 1.75rem; height: 1.75rem; margin-right: .4rem; color: var(--mark); }
+#drawerhint { margin-left: auto; font-size: 1.125rem; color: var(--soft); }
+#applist { overflow-y: scroll; touch-action: pan-y; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 8.35rem; grid-gap: .5rem; align-content: start; border-radius: .875rem; }
+.app { border-radius: .875rem; background: var(--card); box-shadow: inset 0 0 0 .0625rem var(--hair); display: flex; flex-direction: column; align-items: center; min-width: 0; padding: .95rem .5rem 0; }
+.app .tile { width: 3.5rem; height: 3.5rem; flex: none; border-radius: .875rem; font-size: 2rem; }
+.app .tile svg { width: 60%; height: 60%; }
+.app b { margin-top: .4rem; font-size: 1rem; line-height: 1.2rem; font-weight: 500; text-align: center; max-width: 100%; max-height: 2.4rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+.note { grid-column: 1 / 7; font-size: 1.25rem; padding: 2rem; color: var(--soft); }
+#find { display: flex; flex-direction: column; min-width: 0; }
+#find .card { height: 5.5rem; flex: none; padding: .75rem 1.25rem 0; }
+#typed { font-size: 1.9rem; line-height: 2.4rem; font-weight: 300; letter-spacing: .06rem; white-space: nowrap; }
+#typed.none { color: var(--soft); letter-spacing: 0; }
+#found { font-size: 1.0625rem; line-height: 1.4rem; color: var(--soft); }
+#letters { flex: 1; margin-top: .625rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); grid-gap: .5rem; }
+#letters button { border-radius: .75rem; background: var(--act); box-shadow: inset 0 0 0 .0625rem var(--hair); font-size: 1.5rem; font-weight: 400; display: flex; align-items: center; justify-content: center; }
+#letters .word { font-size: 1.125rem; }
+#letters button:disabled { opacity: .28; background: none; }
+#letters svg { width: 1.8rem; height: 1.8rem; color: var(--mark); }
+
+/* The PC's screen */
+#view { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; background: #000; display: flex; flex-direction: column; align-items: center; }
+#viewbar { height: 3.5rem; width: 100%; flex: none; display: flex; align-items: center; padding: 0 .5rem; background: var(--bg); }
+#viewbar button { position: relative; height: 2.6rem; border-radius: .7rem; padding: 0 .9rem; margin-right: .4rem; background: var(--act); display: flex; align-items: center; font-size: 1.0625rem; font-weight: 500; white-space: nowrap; }
+#viewbar button::before { content: ""; position: absolute; left: -.2rem; right: -.2rem; top: -.45rem; bottom: -.45rem; }
+#viewbar button[aria-pressed=true] { background: var(--mark); color: var(--markink); }
+#viewbar svg { width: 1.5rem; height: 1.5rem; }
+#viewbar #viewback { width: 3.4rem; padding: 0; justify-content: center; margin-right: .9rem; }
+#viewbar #viewback::before { left: -.5rem; }
+#viewscreens { display: flex; }
+#viewbar > i { flex: 1; }
+#viewbar #viewzoom { margin-right: 0; }
+#viewzoom svg { margin-right: .4rem; }
+#viewmap { position: relative; height: 2.5rem; margin-right: .7rem; background: var(--track); border-radius: .3rem; overflow: hidden; }
+#viewmap i { position: absolute; background: var(--mark); border-radius: .2rem; }
+#viewpad { position: relative; flex: 1; width: 100%; min-height: 0; margin-bottom: .5rem; }
+#viewpic { display: block; margin: 0 auto; background: #000; }
+#viewpad > i { position: absolute; left: -1.6rem; top: -1.6rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: .18rem solid var(--mark); pointer-events: none; }

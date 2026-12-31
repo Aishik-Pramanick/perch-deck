@@ -1,0 +1,41 @@
+html, body { height: 100%; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+button { padding: 0; }
+#lock { position: relative; width: 80rem; height: 50rem; margin: 0 auto; padding: 1.5rem 1.25rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr) 30rem; grid-column-gap: 2rem; }
+#when { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+#clock { display: flex; align-items: baseline; white-space: nowrap; margin: 6.5rem 0 0 -.6rem; }
+#half { font-style: normal; font-size: 3.4rem; line-height: 1; font-weight: 300; margin-left: 1.5rem; }
+#time { font-size: 15rem; line-height: 13rem; font-weight: 200; letter-spacing: -.55rem; font-feature-settings: "tnum"; }
+#date { font-size: 2.1rem; line-height: 3rem; color: var(--date); margin-top: 1rem; padding-left: .4rem; }
+#power { display: flex; margin-top: auto; }
+#power button { height: 5.5rem; min-width: 9.6rem; padding: 0 1.4rem; margin-right: .5rem; border-radius: .875rem; background: var(--act); box-shadow: inset 0 0 0 .0625rem var(--hair); display: flex; align-items: center; justify-content: center; }
+#power svg { width: 1.875rem; height: 1.875rem; color: var(--mark); }
+#power b { font-size: 1.1875rem; font-weight: 500; margin-left: .7rem; white-space: nowrap; }
+#power .down, #pad .down { background: var(--press); }
+#power .lit { background: var(--hotfill); }
+#power .lit, #power .lit svg { color: var(--hotink); }
+
+#sign { display: flex; flex-direction: column; min-height: 0; }
+#say { height: 4.4rem; font-size: 1.5rem; line-height: 1.9rem; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; flex: none; }
+.bad #say { color: var(--hot); }
+#dots { height: 1.8rem; display: flex; align-items: center; justify-content: center; flex: none; }
+#dots i { width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--mark); margin: 0 .5rem; }
+#dots:empty::before { content: ""; width: 9rem; height: .2rem; border-radius: .1rem; background: var(--dim); }
+.busy #dots i { opacity: .45; }
+.bad #dots { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-.9rem); } 40%, 80% { transform: translateX(.9rem); } }
+#pad { display: grid; grid-template: repeat(4, 8.2rem) / repeat(3, minmax(0, 1fr)); grid-gap: .5rem; margin-top: 1.4rem; }
+#pad button { border-radius: .875rem; background: var(--card); box-shadow: inset 0 0 0 .0625rem var(--hair); font-size: 3.4rem; line-height: 1; font-weight: 300; display: flex; align-items: center; justify-content: center; }
+#pad svg { width: 2.6rem; height: 2.6rem; }
+#pad .back { background: var(--act); color: var(--mark); }
+#pad .go { background: var(--fill); color: var(--fillink); }
+#pad .go.down { opacity: .8; background: var(--fill); }
+.busy #pad, .wait #pad, .wait #word { opacity: .5; }
+#swap { height: 3.6rem; border-radius: .875rem; font-size: 1.125rem; font-weight: 500; margin-top: auto; color: var(--soft); }
+#word { padding: 0; margin-top: 1.4rem; }
+#word input { width: 100%; height: 5rem; border: 0; box-shadow: inset 0 0 0 .0625rem var(--line); border-radius: .875rem; background: var(--card); padding: 0 1.4rem; font-size: 1.9rem; }
+#word button { width: 100%; height: 5rem; margin-top: .5rem; border-radius: .875rem; background: var(--fill); color: var(--fillink); font-size: 1.4rem; font-weight: 600; }
+#open { position: absolute; right: 1.25rem; top: 0; width: 30rem; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.8rem; line-height: 1.45; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .bad #dots { animation: none; } }
+/* The PC is turning off, and the screen goes with it. */
+.off, .off body { background: #000 !important; }
+.off body > * { visibility: hidden; }

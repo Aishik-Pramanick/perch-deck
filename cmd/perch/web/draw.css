@@ -1,0 +1,42 @@
+/* Draw mode. Same units and colours as the deck. The layout follows a pen tablet: keys and a ring at the
+   side, the drawing area beside them, and empty space below it for the hand. */
+#draw { position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
+#drawbox { position: relative; width: 80rem; height: 50rem; margin: 0 auto; }
+#drawbar { position: absolute; top: 1rem; height: 3.75rem; display: flex; }
+#drawbar button { height: 3.75rem; padding: 0 1.4rem; margin-left: .5rem; border-radius: .875rem; background: var(--act); box-shadow: inset 0 0 0 .0625rem var(--hair); font-size: 1.1875rem; font-weight: 500; display: flex; align-items: center; white-space: nowrap; }
+#drawbar button:first-child { margin-left: 0; padding-left: .9rem; }
+#drawbar svg { width: 1.75rem; height: 1.75rem; margin-right: .4rem; color: var(--mark); }
+#drawbar i { flex: 1; }
+#drawbar button[aria-pressed=true] { background: var(--mark); color: var(--markink); }
+
+#pad { position: absolute; background: var(--well); box-shadow: 0 0 0 .0625rem var(--hair); overflow: hidden; }
+#pad canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#padsay { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font-size: 1.5rem; line-height: 1.5; color: var(--soft); pointer-events: none; }
+
+#pkeys { position: absolute; top: 1rem; width: 12.75rem; height: 48rem; display: flex; flex-direction: column; justify-content: space-between; }
+.pgroup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: .5rem; }
+.pkey { height: 5.1rem; border-radius: .875rem; background: var(--act); box-shadow: inset 0 0 0 .0625rem var(--hair); display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 0 .3rem; }
+.pkey svg { width: 1.75rem; height: 1.75rem; color: var(--mark); }
+.pkey em { font-style: normal; font-weight: 600; font-size: 1.1875rem; line-height: 1.75rem; color: var(--mark); max-width: 100%; overflow: hidden; white-space: nowrap; }
+.pkey b { font-size: 1.0625rem; line-height: 1.35rem; font-weight: 500; margin-top: .3rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkey.on { background: var(--mark); }
+.pkey.on, .pkey.on svg, .pkey.on em { color: var(--markink); }
+.pkey.none { opacity: .4; }
+
+#ring { position: relative; width: 12.75rem; height: 12.75rem; border-radius: 50%; background: repeating-conic-gradient(var(--dim) 0 .9deg, transparent 0 9deg), var(--card); box-shadow: inset 0 0 0 .0625rem var(--hair); }
+#ring::before { content: ""; position: absolute; left: .75rem; top: .75rem; right: .75rem; bottom: .75rem; border-radius: 50%; background: var(--card); }
+#ringdot { position: absolute; left: 50%; top: 50%; width: 1.6rem; height: 1.6rem; margin: -.8rem; border-radius: 50%; background: var(--mark); }
+#ring.on #ringdot { background: var(--ink); }
+#ringmode { position: absolute; left: 3.4rem; top: 3.4rem; width: 5.95rem; height: 5.95rem; border-radius: 50%; background: var(--key); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#ringmode svg { width: 1.75rem; height: 1.75rem; color: var(--mark); }
+#ringmode b { font-size: 1.0625rem; line-height: 1.3rem; font-weight: 500; margin-top: .15rem; }
+
+#pensheet { position: absolute; top: 5.4rem; width: 43rem; background: var(--sheet); border-radius: .875rem; padding: 1rem 1.5rem 1.2rem; box-shadow: 0 0 0 .0625rem var(--line), 0 1rem 2.5rem rgba(0, 0, 0, .3); }
+.prow { padding: .8rem 0; display: flex; align-items: center; justify-content: space-between; }
+.prow > span { flex: 1; min-width: 0; padding-right: 1.25rem; font-size: 1.25rem; font-weight: 500; line-height: 1.35; }
+.prow small { display: block; font-size: 1.0625rem; font-weight: 400; color: var(--soft); line-height: 1.4; margin-top: .15rem; }
+.pick { display: flex; background: var(--well); border-radius: .75rem; padding: .25rem; flex: none; }
+.pick button { height: 3.2rem; padding: 0 1.1rem; border-radius: .6rem; font-size: 1.125rem; font-weight: 500; white-space: nowrap; max-width: 13rem; overflow: hidden; text-overflow: ellipsis; }
+.pick button[aria-pressed=true] { background: var(--mark); color: var(--markink); }
+
+#draw.wide #pkeys { display: none; }

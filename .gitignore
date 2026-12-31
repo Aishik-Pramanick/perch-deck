@@ -1,0 +1,13 @@
+# made by the build
+dist/
+*.syso
+*.idsig
+
+# signing keys stay private
+*.jks
+*.keystore
+
+# your own screens and Google's USB tool, when Perch runs from here
+ui/
+platform-tools/
+adb.exe

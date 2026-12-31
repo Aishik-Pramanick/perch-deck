@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perch settings</title>
+<link rel="icon" sizes="16x16" href="/static/perch16.png">
+<link rel="icon" sizes="32x32" href="/static/perch32.png">
+<link rel="icon" sizes="128x128" href="/static/perch.png">
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/settings.css">
+</head>
+<body>
+<nav id="rail" aria-label="Settings">
+  <p id="brand"><img src="/static/perch.png" alt="">Perch</p>
+  <a href="#keys" data-g="grid">Keys</a>
+  <a href="#screens" data-g="bright">Screens</a>
+  <a href="#island" data-g="pill">Island</a>
+  <a href="#drawing" data-g="pen">Drawing</a>
+  <a href="#general" data-g="gear">General</a>
+  <a href="#general" id="tab" data-state=""><i></i><span><b id="tabname">Looking for your tablet</b><small id="tabmore"></small></span></a>
+</nav>
+<main>
+  <div id="notice" role="status" hidden><p id="noticetext"></p><button type="button" class="main" id="noticego"></button></div>
+
+  <section id="keys" class="view" hidden>
+    <header><h1>Keys</h1><div id="pagebar" role="group" aria-label="Pages"></div></header>
+    <div id="desk">
+      <div>
+        <div id="grid"></div>
+        <div id="follow"><p id="followsay"></p><div id="fronts"></div></div>
+        <p class="hint">The two lower rows stay on every page. Drag a key to move it.</p>
+      </div>
+      <aside id="panel" aria-label="The chosen key">
+        <div id="head"><span id="pic"></span><div><label id="name"><input id="label" maxlength="24" aria-label="Name on the key" spellcheck="false"></label><p id="what"></p></div><button type="button" id="clear" title="Remove this key" aria-label="Remove this key"></button></div>
+        <div id="task" hidden><button type="button" id="taskback" aria-label="Back"></button><h2 id="taskname"></h2></div>
+        <div id="sort" role="radiogroup" aria-label="What the key does">
+          <label data-g="grid"><input type="radio" name="sort" value="app"><span>App</span></label>
+          <label data-g="web"><input type="radio" name="sort" value="link"><span>Website</span></label>
+          <label data-g="bolt"><input type="radio" name="sort" value="action"><span>Action</span></label>
+          <label data-g="hotkey"><input type="radio" name="sort" value="hotkey"><span>Shortcut</span></label>
+          <label data-g="text"><input type="radio" name="sort" value="text"><span>Text</span></label>
+          <label data-g="steps" id="sortsteps"><input type="radio" name="sort" value="steps"><span>Steps</span></label>
+          <label data-g="timer" id="sortwait"><input type="radio" name="sort" value="wait"><span>Wait</span></label>
+        </div>
+        <div id="ask"><input id="search" type="search" placeholder="Search, or paste a link" aria-label="Search apps and actions, or paste a link" autocomplete="off" spellcheck="false"></div>
+        <form id="site" hidden><label data-g="web"><input id="address" aria-label="Address of the website" placeholder="Address, like youtube.com" autocomplete="off" spellcheck="false"></label><label data-g="pen"><input id="called" aria-label="Name on the key" placeholder="Name on the key" maxlength="24" autocomplete="off" spellcheck="false"></label><button class="main" id="visit">Add</button><p class="hint" id="sitesay"></p></form>
+        <button type="button" id="record" aria-pressed="false" hidden></button>
+        <div id="shelf"><div id="found"></div><div id="az" aria-hidden="true" hidden></div></div>
+        <div id="write" hidden>
+          <textarea id="words" maxlength="5000" aria-label="Text to paste" placeholder="An address, a reply, a signature…"></textarea>
+          <p class="hint">The key pastes this wherever you are typing. Don’t keep passwords here.</p>
+          <button type="button" class="main" id="keep">Save text</button>
+        </div>
+        <div id="chain" hidden>
+          <ol id="steps"></ol>
+          <button type="button" id="addstep">Add a step</button>
+          <p class="hint" id="stepsay"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="screens" class="view narrow" hidden>
+    <header><h1>Screens</h1></header>
+    <h2>Brightness</h2>
+    <div id="lights"></div>
+    <p class="hint" id="lightnote" hidden></p>
+    <h2>Look of the tablet</h2>
+    <div class="row"><p>Light or dark</p>
+      <div class="seg" role="radiogroup" aria-label="Light or dark">
+        <label><input type="radio" name="mode" value=""><span>Like Windows</span></label>
+        <label><input type="radio" name="mode" value="light"><span>Light</span></label>
+        <label><input type="radio" name="mode" value="dark"><span>Dark</span></label>
+      </div></div>
+    <div class="row"><p>Color</p>
+      <div class="seg" role="radiogroup" aria-label="Color">
+        <label><input type="radio" name="color" value=""><span>Like Windows</span></label>
+        <label><input type="radio" name="color" value="blue"><span><i style="background:#1f8cff"></i>Blue</span></label>
+        <label><input type="radio" name="color" value="orange"><span><i style="background:#ff7a2f"></i>Orange</span></label>
+      </div></div>
+  </section>
+
+  <section id="island" class="view narrow" hidden>
+    <header><h1>Island</h1></header>
+    <p class="lead">The black pill at the top of the tablet. Nothing shows there while the PC is locked.</p>
+    <label class="row"><p>What is playing<small>Cover, title and controls</small></p><input type="checkbox" class="switch" id="isleMedia"></label>
+    <label class="row"><p>Notifications<small id="islesay">From all apps on this PC</small></p><input type="checkbox" class="switch" id="isleNotes"></label>
+    <label class="row"><p>Show what they say<small>Off: only which app it came from</small></p><input type="checkbox" class="switch" id="isleText"></label>
+    <div class="row"><p>Try it<small id="isletold" role="status">Sends a notification to this PC and the tablet</small></p><button type="button" id="isletest">Send a test</button></div>
+  </section>
+
+  <section id="drawing" class="view" hidden>
+    <header><h1>Drawing</h1><button type="button" class="plain" id="dreset">Use the original keys</button></header>
+    <p class="lead">Tap Draw on the tablet to use it as a pen tablet. These keys sit beside the drawing area and stay pressed while you hold them.</p>
+    <div id="easel">
+      <div>
+        <div id="dkeys"></div>
+        <p class="hint" id="dsay" role="status">Click a box and press the keys. “Aim” moves the pointer without drawing, and “Right click” turns a tap into a right-click.</p>
+      </div>
+      <div id="dtry"><canvas id="penpad"></canvas><p class="hint" id="pensays">Draw here from the tablet to test the pen.</p></div>
+    </div>
+  </section>
+
+  <section id="general" class="view narrow" hidden>
+    <header><h1>General</h1></header>
+    <h2>Tablet</h2>
+    <div class="row top" id="tablet"><div><p id="tabTitle">Looking for your tablet</p><small id="tabText"></small><ol id="tabSteps" hidden></ol></div><div id="tabButtons"></div></div>
+    <div id="care" hidden>
+      <div class="row"><p><span id="lightenName">Faster tablet</span><small id="lightenText"></small></p><button type="button" id="lighten"></button></div>
+      <div class="row"><p>The tablet’s own settings</p><button type="button" id="tabSettings">Open on the tablet</button></div>
+      <div class="row"><p>Its screen right now</p><a class="button" href="/tablet/screen.png" target="_blank">Show</a></div>
+      <div class="row"><p>Stop using this tablet<small>Puts its apps, start screen and animations back</small></p><button type="button" id="forget">Stop using it</button></div>
+    </div>
+    <h2>This PC</h2>
+    <label class="row"><p>Start with Windows</p><input type="checkbox" class="switch" id="autostart"></label>
+    <label class="row"><p>Lock screen on the tablet<small id="locktext"></small></p><input type="checkbox" class="switch" id="lockscreen"></label>
+    <div class="row"><p>CPU temperature<small id="temp"></small></p></div>
+    <div class="row"><p>The deck in a browser</p><a class="button" href="http://localhost:8777/" target="_blank">Open</a></div>
+    <h2>Backup</h2>
+    <div class="row"><p>Save a copy<small>Your keys, pages and settings in one file</small></p><a class="button" href="/backup?save" download>Save file</a></div>
+    <div class="row"><p>Bring back a copy<small>Replaces what you have now. You can undo it.</small></p><button type="button" id="load">Choose file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <div class="row" id="earlier" hidden><p>Earlier days<small>Perch keeps a copy of each day you change something</small></p><span class="pair"><select id="days" aria-label="Day"></select><button type="button" id="goback">Bring back</button></span></div>
+    <p class="hint" id="ver"></p>
+  </section>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script src="/static/glyphs.js"></script>
+<script src="/static/signs.js"></script>
+<script src="/static/settings.js"></script>
+</body>
+</html>

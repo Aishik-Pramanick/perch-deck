@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Install windres
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
+      - name: Check the format
+        run: test -z "$(gofmt -l cmd | tee /dev/stderr)"
+      - name: Test
+        run: go vet ./... && go test -race -short ./...
+      - name: Compile the Windows tests
+        run: GOOS=windows go test -c -o /dev/null ./cmd/perch
+      - name: Build
+        run: ./build.sh
+      - name: Pack
+        run: |
+          mkdir -p pack
+          cp dist/Perch.exe LICENSE pack/
+          cp docs/guide.md "pack/Read me.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Perch
+          path: pack
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Perch
+          path: Perch
+      - name: Add the program to the release
+        run: |
+          zip -r Perch.zip Perch
+          cp Perch/Perch.exe "Update Perch.exe"
+          gh release view "$TAG" >/dev/null || gh release create "$TAG" --draft --generate-notes
+          gh release upload "$TAG" Perch.zip "Update Perch.exe" --clobber

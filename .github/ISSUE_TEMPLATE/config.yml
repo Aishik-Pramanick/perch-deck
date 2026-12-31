@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Guide
+    url: https://github.com/Aishik-Pramanick/perch-deck/blob/main/docs/guide.md
+    about: How to set Perch up and what each part does.
+  - name: Security problem
+    url: https://github.com/Aishik-Pramanick/perch-deck/security/advisories/new
+    about: Please report these privately.

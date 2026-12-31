@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Perch lock screen</title>
+<script src="/lock/static/theme.js"></script>
+<link rel="stylesheet" href="/lock/static/base.css">
+<link rel="stylesheet" href="/lock/static/lock.css">
+</head>
+<body class="stage">
+<main id="lock">
+  <section id="when">
+    <p id="clock"><b id="time"></b><i id="half"></i></p>
+    <p id="date"></p>
+    <div id="power">
+      <button type="button" data-power="sleep"><span></span><b>Sleep</b></button>
+      <button type="button" data-power="restart"><span></span><b>Restart</b></button>
+      <button type="button" data-power="shutdown"><span></span><b>Shut down</b></button>
+    </div>
+  </section>
+  <section id="sign">
+    <p id="say" role="status">Enter your Windows PIN</p>
+    <p id="dots" aria-hidden="true"></p>
+    <div id="pad"></div>
+    <form id="word" hidden autocomplete="off">
+      <input id="secret" type="password" aria-label="Windows password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit">Unlock</button>
+    </form>
+    <button type="button" id="swap">Use a password instead</button>
+  </section>
+  <p id="open" hidden></p>
+</main>
+<script src="/lock/static/glyphs.js"></script>
+<script src="/lock/static/lock.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+name: My tablet
+description: Tell us how Perch works on your tablet
+title: "Tablet: "
+labels: [tablet]
+body:
+  - type: input
+    id: tablet
+    attributes: {label: Tablet and model number, placeholder: "Lenovo Tab M10 HD (2nd gen), TB-X306X"}
+    validations: {required: true}
+  - type: input
+    id: android
+    attributes: {label: Android version}
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does it work?
+      options: [Everything I tried works, It works with some problems, It doesn't work]
+    validations: {required: true}
+  - type: checkboxes
+    id: parts
+    attributes:
+      label: Which parts did you try and find working?
+      options:
+        - label: The deck fills the screen and reacts to touch
+        - label: The tablet as a speaker
+        - label: PC screen
+        - label: Drawing
+        - label: Lock screen
+        - label: The tablet's screen goes off and on with the PC
+  - type: textarea
+    id: notes
+    attributes: {label: "Anything odd?"}
