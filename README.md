@@ -114,7 +114,7 @@ You need Go 1.26 or later and mingw's `windres`, on Linux, macOS or WSL:
 git clone https://github.com/Aishik-Pramanick/perch-deck.git
 cd perch-deck
 sudo apt install gcc-mingw-w64-x86-64   # on Ubuntu
-./build.sh                              # makes dist/Perch.exe
+sh build.sh                             # makes dist/Perch.exe
 ```
 
 The two libraries it uses are in `third_party`, so nothing else is downloaded. You can also work on the screens [without Windows or a tablet](CONTRIBUTING.md#without-windows-or-a-tablet).

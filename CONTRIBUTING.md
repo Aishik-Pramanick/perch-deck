@@ -59,7 +59,7 @@ Tests that change the PC for a moment only run on Windows with `ON_WINDOWS=1`.
 
 ## The tablet app
 
-`cmd/perch/tablet.apk` is ready-made, so you only need the Android tools if you change the app. Raise `android:versionCode` in `tablet/AndroidManifest.xml` and `apkVersion` in `cmd/perch/link.go`, then run `tablet/build.sh`. Its first lines say what it needs.
+`cmd/perch/tablet.apk` is ready-made, so you only need the Android tools if you change the app. Raise `android:versionCode` in `tablet/AndroidManifest.xml` and `apkVersion` in `cmd/perch/link.go`, then run `sh tablet/build.sh`. Its first lines say what it needs.
 
 The first build makes a signing key of your own. Android only updates an app with the same key, so press **Stop using it** in Perch before you switch between your build and an official one. Never commit `signing.jks`.
 

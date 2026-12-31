@@ -27,7 +27,7 @@ jobs:
       - name: Compile the Windows tests
         run: GOOS=windows go test -c -o /dev/null ./cmd/perch
       - name: Build
-        run: ./build.sh
+        run: sh build.sh
       - name: Pack
         run: |
           mkdir -p pack
