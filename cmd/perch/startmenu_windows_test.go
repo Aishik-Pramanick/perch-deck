@@ -43,7 +43,7 @@ func TestListed(t *testing.T) {
 	dir := t.TempDir()
 	exe := filepath.Join(dir, mainName)
 	_ = os.WriteFile(exe, []byte("x"), 0o755)
-	listInStart(filepath.Join(dir, updateName))
+	listInStart(filepath.Join(dir, "Update Perch.exe"))
 	if exists(l) {
 		t.Fatal("the update file listed itself")
 	}

@@ -153,7 +153,7 @@ In the settings, under General, "Save file" puts your keys, texts, pages and set
 
 ## Updates
 
-You never update the tablet by hand. An update comes as `Update Perch.exe`. Put it beside `Perch.exe` and open it. It takes the old one's place, removes itself, and the tablet loads the new screen over USB. If the tablet app itself needs a newer version, Perch installs that over USB too. If the lock screen has an update as well, the settings say so at the top, with an "Update" button.
+You never update the tablet by hand. Download `Update.Perch.exe` from the [latest release](https://github.com/Aishik-Pramanick/perch-deck/releases/latest), put it beside `Perch.exe` and open it. It takes the old one's place, removes itself, and the tablet loads the new screen over USB. If the tablet app itself needs a newer version, Perch installs that over USB too. If the lock screen has an update as well, the settings say so at the top, with an "Update" button.
 
 ## What changes on the tablet
 

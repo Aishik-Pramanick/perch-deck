@@ -148,21 +148,33 @@ func main() {
 // oldName is what Perch was called up to version 2.12. Its folders keep that name, so nothing has to move.
 const oldName = "PC Deck"
 
-// An update arrives as "Update Perch.exe" beside the program, because a running program's file can't
-// be replaced. Opening it puts it in place of "Perch.exe" and starts that.
-const (
-	mainName   = "Perch.exe"
-	updateName = "Update Perch.exe"
-)
+// An update arrives as its own file beside the program, because a running program's file can't be
+// replaced. Opening it puts it in place of "Perch.exe" and starts that.
+const mainName = "Perch.exe"
+
+// isUpdate knows an update by its name. Downloads change it: GitHub makes "Update.Perch.exe" of
+// "Update Perch.exe", and a browser adds "(1)" to a second one.
+func isUpdate(name string) bool {
+	name = strings.ToLower(name)
+	return strings.HasPrefix(name, "update") && strings.Contains(name, "perch") && strings.HasSuffix(name, ".exe")
+}
 
 // takePlace returns the program to start instead of this one, or "" to carry on.
 func takePlace(exe string) (string, error) {
 	dir, name := filepath.Split(exe)
-	home, update := filepath.Join(dir, mainName), filepath.Join(dir, updateName)
-	if strings.EqualFold(name, updateName) {
+	if isUpdate(name) {
+		home := filepath.Join(dir, mainName)
 		return home, copyFile(exe, home)
 	}
-	if strings.EqualFold(name, mainName) && sameFile(exe, update) { // an update nobody has opened yet stays
+	if !strings.EqualFold(name, mainName) {
+		return "", nil
+	}
+	files, _ := os.ReadDir(dir)
+	for _, f := range files {
+		update := filepath.Join(dir, f.Name())
+		if !isUpdate(f.Name()) || !sameFile(exe, update) { // an update nobody has opened yet stays
+			continue
+		}
 		go func() { // the update that started this one can still be closing
 			for i := 0; i < 20 && os.Remove(update) != nil && exists(update); i++ {
 				time.Sleep(500 * time.Millisecond)

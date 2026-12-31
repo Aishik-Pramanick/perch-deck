@@ -71,4 +71,4 @@ Perch was called PC Deck at first. The settings folder, the service, the Android
 
 1. Raise `version` in `cmd/perch/main.go` and describe the changes in `CHANGELOG.md`.
 2. Create a release on GitHub with the tag `v` and that number, such as `v2.17.0`.
-3. The build adds `Perch.zip` and `Update Perch.exe` to the release after a few minutes.
+3. The build adds `Perch.zip` and `Update.Perch.exe` to the release after a few minutes.

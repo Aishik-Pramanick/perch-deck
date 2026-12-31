@@ -2,6 +2,10 @@
 
 The newest version is at the top. Version numbers follow [Semantic Versioning](https://semver.org).
 
+## Not released yet
+
+- Fixed: an update works under any name a download gives it. GitHub turns "Update Perch.exe" into "Update.Perch.exe", and Perch only knew the first.
+
 ## 2.16.1
 
 The first public release.

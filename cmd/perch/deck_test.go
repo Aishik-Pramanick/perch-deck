@@ -207,7 +207,7 @@ func TestSigningOutShowsTheLockScreenAtOnce(t *testing.T) {
 
 func TestUpdateTakesThePlaceOfTheProgram(t *testing.T) {
 	d := t.TempDir()
-	up, home := filepath.Join(d, updateName), filepath.Join(d, mainName)
+	up, home := filepath.Join(d, "Update Perch.exe"), filepath.Join(d, mainName)
 	_ = os.WriteFile(home, []byte("old"), 0o755)
 	_ = os.WriteFile(up, []byte("new"), 0o755)
 	if next, err := takePlace(up); err != nil || next != home {
@@ -389,11 +389,11 @@ func TestOldNameGoesAway(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	leaveOldName(filepath.Join(dir, updateName)) // only the program in its place may do it
+	leaveOldName(filepath.Join(dir, "Update Perch.exe")) // only the program in its place may do it
 	if !exists(old) {
 		t.Fatal("removed too early")
 	}
-	if next, err := takePlace(filepath.Join(dir, updateName)); err == nil || next != now {
+	if next, err := takePlace(filepath.Join(dir, "Update Perch.exe")); err == nil || next != now {
 		t.Fatal(next, err)
 	}
 	leaveOldName(now)

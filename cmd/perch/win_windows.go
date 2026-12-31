@@ -479,7 +479,7 @@ func killOther() {
 	e.Size = uint32(unsafe.Sizeof(e))
 	for err = windows.Process32First(snap, &e); err == nil; err = windows.Process32Next(snap, &e) {
 		name := strings.ToLower(windows.UTF16ToString(e.ExeFile[:]))
-		if e.ProcessID == uint32(os.Getpid()) || !(strings.HasPrefix(name, "pc deck") || name == strings.ToLower(mainName)) {
+		if e.ProcessID == uint32(os.Getpid()) || !(strings.HasPrefix(name, "pc deck") || name == strings.ToLower(mainName) || isUpdate(name)) {
 			continue
 		}
 		h, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, e.ProcessID)
