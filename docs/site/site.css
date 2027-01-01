@@ -58,7 +58,7 @@ section { padding: 0 24px; } section > * { max-width: 1240px; margin-inline: aut
 .win main { position: relative; height: calc(100% - 44px); overflow: hidden; padding: 20px; } .win pre { font: 500 24px/34px Manrope, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; } .win pre::after { content: ""; display: inline-block; width: 2px; height: 26px; margin-left: 2px; vertical-align: -5px; background: var(--blue); }
 .b { position: absolute; border-radius: 8px; }
 #osd { position: absolute; left: 50%; bottom: 88px; width: 260px; margin-left: -130px; padding: 14px 18px; border-radius: 14px; background: #0d1626; color: #fff; font-weight: 600; text-align: center; opacity: 0; transition: opacity .3s var(--ease); } #osd.on { opacity: 1; } #osd u { display: block; height: 8px; margin-top: 8px; border-radius: 8px; background: #33415e; overflow: hidden; text-decoration: none; } #osd u i { display: block; height: 100%; width: 100%; background: var(--mark); transform-origin: 0 0; }
-#ptr { position: absolute; left: 0; top: 0; width: 34px; height: 34px; opacity: 0; transition: opacity .3s var(--ease); } #ptr.on { opacity: 1; }
+#ptr { position: absolute; left: 0; top: 0; z-index: 9999; width: 34px; height: 34px; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); } #ptr.on { opacity: 1; }
 #dim, #off { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .3s var(--ease); pointer-events: none; } #off { display: flex; align-items: center; justify-content: center; color: #6d7a94; font-size: 24px; } #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 
 /* The rest of the page */

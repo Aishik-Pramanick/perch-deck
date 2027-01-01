@@ -372,6 +372,7 @@ func (a *App) watchLock() {
 		if now := a.island.shut(); now != was {
 			was = now
 			a.island.tell(a.cfg.get().Island)
+			a.tellEye()
 		}
 	}
 }

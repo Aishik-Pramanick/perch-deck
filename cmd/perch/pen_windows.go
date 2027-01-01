@@ -179,8 +179,7 @@ func injectMouse(e penEvent) error {
 	}
 	const move, absolute, allScreens = 0x1, 0x8000, 0x4000
 	in := mouseInput{flags: move | absolute | allScreens}
-	scale := func(v, from, size int) int32 { return int32((float64(v-from) + .5) * 65536 / float64(max(1, size))) }
-	in.dx, in.dy = scale(e.x, metric(76), metric(78)), scale(e.y, metric(77), metric(79))
+	in.dx, in.dy = overAll(e.x, metric(76), metric(78)), overAll(e.y, metric(77), metric(79))
 	down, up := uint32(0x2), uint32(0x4)
 	if e.right {
 		down, up = 0x8, 0x10

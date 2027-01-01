@@ -32,6 +32,9 @@
 #isle-clock { padding: 0 1rem 0 .7rem; justify-content: space-between; color: #ffb340; }
 #isle-clock b { font-size: 1.0625rem; font-weight: 600; font-feature-settings: "tnum"; }
 #isle-clock.off { color: #a7adb8; }
+#isle-clock.live:not(.off) { color: #4cd964; }
+#isle-compact::after { content: ''; position: absolute; right: .5rem; top: .45rem; width: .5625rem; height: .5625rem; border-radius: 50%; background: #4cd964; box-shadow: 0 0 0 .125rem #000; opacity: 0; }  /* while something sees or hears you */
+.seen #isle-compact::after { opacity: 1; }
 #bubble { position: absolute; left: 0; top: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px var(--islering); opacity: 0; will-change: transform, opacity; pointer-events: none; z-index: -1; }
 #bubble.on { opacity: 1; }
 #bubble svg { width: 100%; height: 100%; transform: rotate(-90deg); stroke-width: 3; }
@@ -85,7 +88,10 @@
 .otimer b { flex: 1; font-size: 1.125rem; font-feature-settings: "tnum"; }
 #oleft { color: #ffb340; font-size: 1.5rem; font-weight: 500; }
 .otimer button { height: 2.75rem; padding: 0 .95rem; margin-left: .4rem; font-size: 1rem; font-weight: 500; }
+#isle-open .oeye.live > span { color: #4cd964; }
+#isle-open .oeye:not(.live) > span { color: #a7adb8; }
 #isle-open .otimer button.main { background: #ffb340; color: #221500; }
+#isle-open .oeye button.main { background: #ff6259; color: #2b0300; }
 .onote { height: 3.75rem; display: flex; align-items: center; border-top: .0625rem solid #23262c; }
 #isle-open .onote .ogo { flex: 1; min-width: 0; height: 3.4rem; background: none; justify-content: flex-start; text-align: left; padding: 0 .4rem 0 .1rem; }
 .onote .ogo span { flex: 1; margin-left: .8rem; }

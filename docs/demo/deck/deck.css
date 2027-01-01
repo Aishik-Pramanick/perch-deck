@@ -42,7 +42,7 @@ header { grid-column: 1 / 3; display: flex; align-items: center; justify-content
 .page .key, .flying { background: var(--card); }
 #small .key { background: var(--act); }
 .key b { font-size: 1.0625rem; line-height: 1.3125rem; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.art { display: block; flex: none; color: var(--mark); transition: transform .12s; }
+.art { display: block; flex: none; color: var(--mark); transition: transform .08s; }
 .art img, .art svg { width: 100%; height: 100%; object-fit: contain; }
 .page .art, .flying .art { width: 3.5rem; height: 3.5rem; margin-bottom: .5625rem; }
 #small .art { width: 1.875rem; height: 1.875rem; margin-bottom: .5rem; }

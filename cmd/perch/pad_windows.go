@@ -2,15 +2,51 @@ package main
 
 import (
 	"fmt"
+	"image"
 	"unicode"
 	utf16enc "unicode/utf16"
 	"unsafe"
 )
 
 var (
-	pKeyFor   = user32.NewProc("VkKeyScanW")
-	pKeyState = user32.NewProc("GetKeyState")
+	pKeyFor     = user32.NewProc("VkKeyScanW")
+	pKeyState   = user32.NewProc("GetKeyState")
+	pCursorInfo = user32.NewProc("GetCursorInfo")
 )
+
+// cursorAt says where the pointer is and whether it can be seen.
+func cursorAt() (at image.Point, shown, ok bool) {
+	c := struct {
+		size, flags uint32
+		cursor      uintptr
+		at          point
+	}{}
+	c.size = uint32(unsafe.Sizeof(c))
+	r, _, _ := pCursorInfo.Call(uintptr(unsafe.Pointer(&c)))
+	return image.Pt(int(c.at.x), int(c.at.y)), c.flags != 0, r != 0
+}
+
+func desks() []image.Rectangle {
+	monitorMu.Lock()
+	defer monitorMu.Unlock()
+	findMonitors()
+	var out []image.Rectangle
+	for _, s := range monitorFound {
+		out = append(out, image.Rect(s.X, s.Y, s.X+s.W, s.Y+s.H))
+	}
+	return out
+}
+
+// placeMouse puts the pointer on this pixel, counted over all screens.
+func placeMouse(x, y int) error {
+	const move, absolute, allScreens = 0x1, 0x8000, 0x4000
+	return sendMouse(mouseInput{flags: move | absolute | allScreens, dx: overAll(x, metric(76), metric(78)), dy: overAll(y, metric(77), metric(79))})
+}
+
+// overAll is the middle of a pixel in the units of Windows, where all screens together are 65536 wide.
+func overAll(v, from, size int) int32 {
+	return int32((float64(v-from) + .5) * 65536 / float64(max(1, size)))
+}
 
 // moveMouse moves by that much, and Windows adds the speed and the acceleration that are set there.
 func moveMouse(x, y int) error {

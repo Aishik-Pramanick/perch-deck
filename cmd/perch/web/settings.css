@@ -290,3 +290,10 @@ input[type=range]::-moz-range-thumb { border: 0; width: 1.15rem; height: 1.15rem
 #rep summary { cursor: pointer; }
 #rep pre { max-height: 16rem; overflow: auto; margin-top: .6rem; padding: .8rem 1rem; border-radius: .7rem; background: var(--bg); font: .8rem/1.5 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 #tabText a { color: var(--mark); }
+
+/* Camera and microphone. */
+#campic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .75rem; background: #000; margin: 0 0 1rem; }
+#campic[hidden] { display: none; }
+#camsay.bad { color: var(--hot); }
+#loud { width: 14rem; height: .5rem; border-radius: .25rem; background: var(--hair); overflow: hidden; }
+#loud i { display: block; height: 100%; background: var(--mark, var(--fill)); transform-origin: 0 0; transform: scaleX(0); transition: transform .3s; }

@@ -99,7 +99,7 @@ var Keys = (function () {
     } else if (editing) {
       el = make('button', 'key gap plus');
       el.type = 'button'; el.innerHTML = glyph('plus'); el.setAttribute('aria-label', 'Add an app');
-      pressable(el, function () { drawer(i); }, function () { });
+      pressable(el, function () { drawer(i); }, U.none);
     } else el = make('div', 'key gap');
     el.dataset.slot = i;
     return el;
@@ -310,11 +310,11 @@ var Keys = (function () {
         var r = el.getBoundingClientRect(), c = held.fly = el.cloneNode(true);
         c.className = 'key flying'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
         held.dx = r.left - held.x; held.dy = r.top - held.y;
-        $('deck').appendChild(c); el.classList.add('hole');
+        $('deck').appendChild(c); el.classList.add('hole'); U.buzz('firm');
       }
       held.fly.style.transform = 'translate(' + (e.clientX + held.dx) + 'px,' + (e.clientY + held.dy) + 'px)';
       var at = document.elementFromPoint(e.clientX, e.clientY), to = at && at.closest('#pages [data-slot]');
-      if (to !== held.over) { if (held.over) held.over.classList.remove('over'); held.over = to; if (to) to.classList.add('over'); }
+      if (to !== held.over) { if (held.over) held.over.classList.remove('over'); held.over = to; if (to) { to.classList.add('over'); if (to !== el) U.buzz('notch'); } }
       // At the side, the next page comes.
       var b = frame.getBoundingClientRect(), side = e.clientX > b.right - b.width * .045 ? 1 : e.clientX < b.left + b.width * .045 ? -1 : 0;
       if (side !== held.side) { held.side = side; clearTimeout(held.turn); if (side) held.turn = setTimeout(turn, 450); }
@@ -324,7 +324,7 @@ var Keys = (function () {
   function turn() {
     if (!held || !held.side) return;
     var n = page + held.side;
-    if (n >= 0 && n < pages.children.length) go(n);
+    if (n >= 0 && n < pages.children.length) { U.buzz('notch'); go(n); }
     held.turn = setTimeout(turn, 900);
   }
   function drop(put2) {
@@ -458,6 +458,42 @@ var Keys = (function () {
     var el = pages.querySelector('[data-slot="' + i + '"]');
     el.classList.add('fresh'); setTimeout(function () { el.classList.remove('fresh'); }, 1600);
   }
+  // Pulling it down puts it away again. In the list that works from the top of it. Further down a finger scrolls.
+  var down = null;
+  $('applist').addEventListener('scroll', function () { toggle($('applist'), 'below', $('applist').scrollTop > 0); }, { passive: true });
+  $('drawer').addEventListener('pointerdown', function (e) {
+    if (!isUp && e.isTrusted) { // it rehearses, and the finger means what can be seen
+      var d = $('drawer'); d.style.transition = 'none'; d.style.transform = 'translate3d(0, 100%, 0)'; d.style.opacity = '';
+      if (d.hasPointerCapture(e.pointerId)) d.releasePointerCapture(e.pointerId);
+      if (e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+      e.stopPropagation();
+      var below = document.elementFromPoint(e.clientX, e.clientY);
+      if (below) below.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY }));
+    }
+  }, true);
+  $('drawer').addEventListener('pointerdown', function (e) {
+    if (down || e.button > 0 || !isUp || $('applist').contains(e.target) && $('applist').scrollTop > 0) return;
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, trail: [] };
+  });
+  $('drawer').addEventListener('pointermove', function (e) {
+    if (!down || down.id !== e.pointerId) return;
+    var dy = e.clientY - down.y;
+    if (!down.on) {
+      if (Math.abs(e.clientX - down.x) > 24 || dy < -20) { down = null; return; }
+      if (dy < 16) return;
+      down.on = true; down.y += dy; dy = 0;
+      try { $('drawer').setPointerCapture(e.pointerId); } catch (x) { } // so that no app opens
+    }
+    down.trail.push([e.timeStamp, e.clientY]); if (down.trail.length > 6) down.trail.shift();
+    U.busy(200); $('drawer').style.transition = 'none'; $('drawer').style.transform = 'translate3d(0, ' + Math.max(0, Math.round(dy * 1.4)) + 'px, 0)';
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    $('drawer').addEventListener(t, function (e) {
+      if (!down || down.id !== e.pointerId) return;
+      var p = down, q = p.trail[0], v = q && e.timeStamp > q[0] ? (e.clientY - q[1]) / (e.timeStamp - q[0]) : 0; down = null;
+      if (p.on && isUp) move(!(t === 'pointerup' && (e.clientY - p.y > 110 && v > -.2 || v > .35)));
+    });
+  });
   $('drawerback').innerHTML = glyph('back') + '<b>Deck</b>';
   pressable($('drawerback'), close);
   $('appsopen').innerHTML = glyph('grid') + '<b>All apps</b>';

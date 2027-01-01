@@ -38,10 +38,11 @@ The PC program is in `cmd/perch`, and the Android app is in `tablet`. In `cmd/pe
 | `actions.go`, `actions_windows.go` | the list of actions. A shortcut needs one line here and a picture in `web/signs.js` |
 | `kit.go`, `follow.go` | ready-made pages, and pages of one's own that follow an app |
 | `switch*.go` | which apps are open, and bringing them to the front |
-| `pad*.go`, `clips*.go` | the touchpad, the keyboard and the copied texts |
+| `pad*.go`, `gestures.go`, `glide*.go`, `pointer.go`, `clips*.go` | the touchpad, the keyboard and the copied texts |
 | `help.go`, `crash*.go`, `tools.go` | new versions, reports, starting again after a crash, installing `adb` |
 | `stats.go`, `procs*.go` | CPU, GPU, memory, network |
-| `sound*.go`, `stage.go`, `listen*.go` | volumes, outputs, the tablet as a speaker |
+| `sound*.go`, `loud*.go`, `stage.go`, `listen*.go` | volumes, outputs, the tablet as a speaker |
+| `bright.go`, `powertoys*.go` | brightness, in step with Power Display from PowerToys |
 | `island*.go`, `peek*.go` | media and notifications |
 | `pen*.go`, `view.go`, `touch*.go`, `feed.go` | drawing and "PC screen" |
 | `lock.go`, `service_windows.go` | the lock screen service |
@@ -72,6 +73,10 @@ Tests that change the PC for a moment only run on Windows with `ON_WINDOWS=1`.
 `cmd/perch/tablet.apk` is ready-made, so you only need the Android tools if you change the app. Raise `android:versionCode` in `tablet/AndroidManifest.xml` and `apkVersion` in `cmd/perch/link.go`, then run `sh tablet/build.sh`. Its first lines say what it needs.
 
 The first build makes a signing key of your own. Android only updates an app with the same key, so press **Stop using it** in Perch before you switch between your build and an official one. Never commit `signing.jks`.
+
+## The webcam
+
+`cmd/perch/perchcam.dll` is what Windows loads when an app opens "Perch Camera". It is ready-made too. After a change in `camera/perchcam.c`, run `sh camera/build.sh`, which needs mingw.
 
 ## Names from earlier
 

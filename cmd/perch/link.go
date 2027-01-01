@@ -26,7 +26,7 @@ const (
 	tabletPkg   = "local.pcdeck.tablet"
 	tabletMain  = tabletPkg + "/.MainActivity"
 	tabletAdmin = tabletPkg + "/.Admin"
-	apkVersion  = 6 // versionCode in tablet/AndroidManifest.xml
+	apkVersion  = 15 // versionCode in tablet/AndroidManifest.xml
 )
 
 // Device is an Android device on a USB cable. Network devices (a TV, for example) are ignored.
@@ -746,4 +746,16 @@ func runADB(limit time.Duration, args ...string) (string, error) {
 		return string(b), fmt.Errorf("%s", lastLine(string(b)+"\n"+err.Error()))
 	}
 	return string(b), nil
+}
+
+// allowEye gives the tablet's app the permission for the camera and the microphone, which Android would ask for.
+func (l *Link) allowEye() error {
+	return l.withTablet(func(serial string) error {
+		for _, p := range []string{"CAMERA", "RECORD_AUDIO"} {
+			if out, err := shell(serial, "pm", "grant", tabletPkg, "android.permission."+p); err != nil || strings.Contains(out, "Exception") {
+				return fmt.Errorf("the tablet didn't allow %s: %v %s", p, err, lastLine(out))
+			}
+		}
+		return nil
+	})
 }

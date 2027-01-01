@@ -2,6 +2,26 @@
 
 The newest version is at the top. Version numbers follow [Semantic Versioning](https://semver.org).
 
+## 2.20.1
+
+- The tablet as a webcam, as an experiment: switch it on under Camera, and choose "Perch Camera" in an app on Windows 11. The Windows Camera app doesn't show it yet. It runs only while an app looks, and the island on the tablet shows which one. There you can also switch between the front and the back camera, or stop it.
+- The tablet as a microphone, through the free program VB-CABLE.
+- The touchpad moves the pointer evenly, also when the cable is busy or the PC has a lot to do.
+- Brightness stays in step with Power Display from Microsoft PowerToys: move a slider in one, and the other follows.
+- The volume on the tablet follows the PC's volume keys at once. Before, it took up to a second.
+- Sound on the tablet no longer fades in on tablets with Dolby: its volume leveller is off while the PC's sound plays.
+
+A touchpad that feels like the one of a laptop, and a tablet that you can feel:
+
+- The tablet vibrates with its buttons and keys, with each tenth of a slider and where it ends, when you hold or move a key, and with the ring in Draw. It feels like the tablet's own Home and Back keys, or you choose one of ten strengths, on the tablet under Touchpad > Feel, where you feel each of them, or on the PC under General.
+- Keys answer as soon as the finger lands. Mute, the media buttons and the digits of the PIN also act right then.
+- Swipe down to close the app drawer.
+- Touches on the touchpad go straight from the tablet to the PC, without the browser in between, so the pointer follows much sooner. It also glides on quick monitors instead of jumping.
+- The pointer goes as far as the finger asks: exact when it is slow, across the screens when it is quick. It stays where it is while a finger lifts.
+- A tap counts even when the finger rolls a little, and it clicks where the finger landed. Tapping can be turned off.
+- Scrolling follows the fingers, stays straight and runs on after a flick. A resting thumb doesn't disturb.
+- Nothing on the touchpad lights up or moves any more while you touch it.
+
 ## 2.17.0
 
 - Photoshop, Premiere Pro and Excel have a ready-made page. It shows by itself while the app is in front, with nothing to set up.

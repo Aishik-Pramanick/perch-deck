@@ -202,26 +202,31 @@ func eachSession(f func(p Program, vol unsafe.Pointer, playing bool)) error {
 			return errNoOutput
 		}
 		defer release(dev)
-		var mgr, all unsafe.Pointer
-		if r := call(dev, 3, uintptr(unsafe.Pointer(iidSessions)), 23, 0, uintptr(unsafe.Pointer(&mgr))); int32(r) < 0 || mgr == nil {
-			return fmt.Errorf("Windows didn't share its volume mixer. (0x%x)", uint32(r))
-		}
-		defer release(mgr)
-		if r := call(mgr, 5, uintptr(unsafe.Pointer(&all))); int32(r) < 0 || all == nil {
-			return fmt.Errorf("Windows didn't share its volume mixer. (0x%x)", uint32(r))
-		}
-		defer release(all)
-		var n int32
-		call(all, 3, uintptr(unsafe.Pointer(&n)))
-		for i := range n {
-			var c unsafe.Pointer
-			if r := call(all, 4, uintptr(i), uintptr(unsafe.Pointer(&c))); int32(r) >= 0 && c != nil {
-				oneSession(c, f)
-				release(c)
-			}
-		}
-		return nil
+		return sessionsOf(dev, f)
 	})
+}
+
+// sessionsOf goes through the apps that use a device.
+func sessionsOf(dev unsafe.Pointer, f func(p Program, vol unsafe.Pointer, playing bool)) error {
+	var mgr, all unsafe.Pointer
+	if r := call(dev, 3, uintptr(unsafe.Pointer(iidSessions)), 23, 0, uintptr(unsafe.Pointer(&mgr))); int32(r) < 0 || mgr == nil {
+		return fmt.Errorf("Windows didn't share its volume mixer. (0x%x)", uint32(r))
+	}
+	defer release(mgr)
+	if r := call(mgr, 5, uintptr(unsafe.Pointer(&all))); int32(r) < 0 || all == nil {
+		return fmt.Errorf("Windows didn't share its volume mixer. (0x%x)", uint32(r))
+	}
+	defer release(all)
+	var n int32
+	call(all, 3, uintptr(unsafe.Pointer(&n)))
+	for i := range n {
+		var c unsafe.Pointer
+		if r := call(all, 4, uintptr(i), uintptr(unsafe.Pointer(&c))); int32(r) >= 0 && c != nil {
+			oneSession(c, f)
+			release(c)
+		}
+	}
+	return nil
 }
 
 func oneSession(c unsafe.Pointer, f func(p Program, vol unsafe.Pointer, playing bool)) {

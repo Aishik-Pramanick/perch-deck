@@ -35,15 +35,15 @@
     });
   }
 
-  function pressable(el, run) {
+  function pressable(el, run, quick) { // quick acts when the finger lands
     var on = false;
     el.addEventListener('pointerdown', function (e) {
       if (e.button) return;
-      on = true; el.classList.add('down');
+      on = true; el.classList.add('down'); if (quick) run();
       if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {
-      el.addEventListener(t, function () { if (on && t === 'pointerup') run(); on = false; el.classList.remove('down'); });
+      el.addEventListener(t, function () { if (on && !quick && t === 'pointerup') run(); on = false; el.classList.remove('down'); });
     });
     el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); run(); } });
   }
@@ -61,7 +61,7 @@
       if (root.classList.contains('bad')) say(ASK);
       pin = k === 'back' ? pin.slice(0, -1) : (pin + k).slice(0, 32);
       dots();
-    });
+    }, k !== 'go');
     $('pad').appendChild(b);
   });
 

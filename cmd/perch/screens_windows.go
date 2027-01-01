@@ -85,17 +85,16 @@ type displaySource struct { // DISPLAYCONFIG_SOURCE_DEVICE_NAME
 
 const builtInPanel = 0x80000000
 
-// monitorNames maps names like \\.\DISPLAY1 to the model name each monitor reports.
-func monitorNames() map[string]string {
-	out := map[string]string{}
+// eachMonitor goes through the connections between names like \\.\DISPLAY1 and the monitors.
+func eachMonitor(f func(gdi string, d displayName, ok bool)) {
 	const activeOnly = 2
 	var np, nm uint32
 	if r, _, _ := pPathSizes.Call(activeOnly, uintptr(unsafe.Pointer(&np)), uintptr(unsafe.Pointer(&nm))); r != 0 || np == 0 {
-		return out
+		return
 	}
 	paths, modes := make([]displayPath, np), make([][64]byte, max(1, nm))
 	if r, _, _ := pPaths.Call(activeOnly, uintptr(unsafe.Pointer(&np)), uintptr(unsafe.Pointer(&paths[0])), uintptr(unsafe.Pointer(&nm)), uintptr(unsafe.Pointer(&modes[0])), 0); r != 0 {
-		return out
+		return
 	}
 	for _, p := range paths[:np] {
 		src := displaySource{kind: 1, adapter: p.srcAdapter, id: p.srcID}
@@ -105,16 +104,25 @@ func monitorNames() map[string]string {
 		if r, _, _ := pPathInfo.Call(uintptr(unsafe.Pointer(&src))); r != 0 {
 			continue
 		}
+		r, _, _ := pPathInfo.Call(uintptr(unsafe.Pointer(&dst)))
+		f(windows.UTF16ToString(src.gdi[:]), dst, r == 0)
+	}
+}
+
+// monitorNames gives the model name each monitor reports.
+func monitorNames() map[string]string {
+	out := map[string]string{}
+	eachMonitor(func(gdi string, d displayName, ok bool) {
 		name := ""
-		if r, _, _ := pPathInfo.Call(uintptr(unsafe.Pointer(&dst))); r == 0 {
-			if name = windows.UTF16ToString(dst.friendly[:]); name == "" && dst.tech == builtInPanel {
+		if ok {
+			if name = windows.UTF16ToString(d.friendly[:]); name == "" && d.tech == builtInPanel {
 				name = "Built-in screen"
 			}
 		}
-		if gdi := windows.UTF16ToString(src.gdi[:]); out[gdi] == "" {
+		if out[gdi] == "" {
 			out[gdi] = name
 		}
-	}
+	})
 	return out
 }
 

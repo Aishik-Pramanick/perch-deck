@@ -18,6 +18,7 @@
   <a href="#screens" data-g="bright">Screens</a>
   <a href="#island" data-g="pill">Island</a>
   <a href="#drawing" data-g="pen">Drawing</a>
+  <a href="#camera" data-g="cam">Camera</a>
   <a href="#general" data-g="gear">General</a>
   <a href="#general" id="tab" data-state=""><i></i><span><b id="tabname">Looking for your tablet</b><small id="tabmore"></small></span></a>
 </nav>
@@ -110,6 +111,24 @@
     </div>
   </section>
 
+  <section id="camera" class="view narrow" hidden>
+    <header><h1>Camera and microphone</h1></header>
+    <p class="lead">Use the tablet as the webcam and the microphone of this PC. They run only while an app uses them, and the island on the tablet shows it.</p>
+    <h2>Camera</h2>
+    <label class="row"><p>Perch Camera<small id="camsay"></small></p><input type="checkbox" class="switch" id="cam"></label>
+    <div class="row"><p>Which one</p>
+      <div class="seg" role="radiogroup" aria-label="Which camera">
+        <label><input type="radio" name="camside" value="front"><span>Front</span></label>
+        <label><input type="radio" name="camside" value="back"><span>Back</span></label>
+      </div></div>
+    <div class="row top"><p>See the picture<small id="camtry">This shows what the tablet sends. Nothing is recorded.</small></p><button type="button" id="camlook">Show</button></div>
+    <img id="campic" alt="What the tablet’s camera sees" hidden>
+    <h2>Microphone</h2>
+    <label class="row" id="microw"><p>The tablet’s microphone<small id="micsay"></small></p><input type="checkbox" class="switch" id="mic"></label>
+    <div class="row" id="cable" hidden><p>VB-CABLE<small>A free program by VB-Audio that gives Windows a second microphone. Install it once and restart the PC.</small></p><a class="button" href="https://vb-audio.com/Cable/" target="_blank" rel="noreferrer">Get it</a></div>
+    <div class="row" id="micmeter" hidden><p>What it hears</p><i id="loud"><i></i></i></div>
+  </section>
+
   <section id="general" class="view narrow" hidden>
     <header><h1>General</h1></header>
     <h2>Tablet</h2>
@@ -124,6 +143,7 @@
     <label class="row"><p>Start with Windows</p><input type="checkbox" class="switch" id="autostart"></label>
     <label class="row"><p>Lock screen on the tablet<small id="locktext"></small></p><input type="checkbox" class="switch" id="lockscreen"></label>
     <label class="row"><p>Copied texts on the tablet<small>The last 20, kept in memory only. What password managers copy is left out.</small></p><input type="checkbox" class="switch" id="clips"></label>
+    <div class="row"><p>Vibration of the tablet<small>For buttons, sliders, keys and the touchpad</small></p><select id="shakes" aria-label="Vibration of the tablet"><option value="0">Off</option><option value="-1">The tablet’s own</option><option value="1">Strength 1, light</option><option value="2">Strength 2</option><option value="3">Strength 3</option><option value="4">Strength 4</option><option value="5">Strength 5</option><option value="6">Strength 6</option><option value="7">Strength 7</option><option value="8">Strength 8</option><option value="9">Strength 9</option><option value="10">Strength 10, strong</option></select></div>
     <div class="row"><p>CPU temperature<small id="temp"></small></p></div>
     <div class="row"><p>The deck in a browser</p><a class="button" href="http://localhost:8777/" target="_blank">Open</a></div>
     <h2>Backup</h2>

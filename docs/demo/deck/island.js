@@ -131,7 +131,7 @@ var Island = (function () {
   function wide(s, size, weight) { ruler.font = weight + ' ' + size + 'px Hanken'; return ruler.measureText(s).width; }
 
   // ---- what is going on ----
-  var state = { media: null, notes: [], timer: null }, ahead = 0, heard = 0, started = false, open = false;
+  var state = { media: null, notes: [], timer: null, eye: null }, ahead = 0, heard = 0, started = false, open = false;
   var queue = [], front = null, frontEnd = null; // banners and short messages, one after another
   function clockOf(ms) {
     var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
@@ -174,13 +174,24 @@ var Island = (function () {
       var w = Math.min(both ? 92 : 126, Math.ceil(wide(m.title, 15.5, 500)) + 2);
       return ['compact', { w: (98 + w) * k, h: 40 * k, r: 20 * k, x: both ? -24 * k : 0 }];
     }
+    if (!t) { // the camera or the microphone
+      var y = state.eye; toggle($('isle-clock'), 'live', live());
+      if (y) {
+        var on = live(), word = y.cam || (!on && y.off) ? 'Camera' : 'Microphone';
+        symbol(word === 'Camera' ? 'cam' : 'micmute'); if (!on) word += ' off'; text($('ctime'), word); toggle($('isle-clock'), 'off', !on);
+        return ['clock', { w: (Math.ceil(wide(word, 17, 600)) + 62) * k, h: 40 * k, r: 20 * k }];
+      }
+    }
     if (t) {
+      symbol('timer');
       text($('ctime'), t.done ? 'Time’s up' : clockOf(timerLeft()));
       toggle($('isle-clock'), 'off', !t.runs && !t.done);
       return ['clock', { w: (t.done ? 142 : timerLeft() >= 3600000 ? 142 : 118) * k, h: 40 * k, r: 20 * k }];
     }
     return [null, { w: 118 * k, h: 34 * k, r: 17 * k }];
   }
+  function live() { var y = state.eye; return !!(y && (y.cam || y.mic)); }
+  function symbol(n) { if ($('cicon').name !== n) { $('cicon').name = n; $('cicon').innerHTML = glyph(n); } }
   // With music and a timer together, the timer sits in a drop beside the pill.
   var bubbled = false;
   function bubble(on) {
@@ -260,10 +271,19 @@ var Island = (function () {
     if (views.open.animate) views.open.animate([{ opacity: .002 }, { opacity: .002 }], { duration: 220 });
   }
   function buildOpen() {
-    var k = rem / 16, m = state.media, box = views.open, h = 14, room = m ? 2 : 3;
-    var sig = JSON.stringify([m && [m.title, m.artist, m.art, m.state, m.next, m.prev, m.seek, m.end > 0, m.color, m.icon], state.timer && [state.timer.runs, state.timer.done], state.notes.slice(0, room).map(function (n) { return n.id; })]);
+    var k = rem / 16, m = state.media, y = state.eye, box = views.open, h = 14, room = (m ? 2 : 3) - (y ? 1 : 0);
+    var sig = JSON.stringify([m && [m.title, m.artist, m.art, m.state, m.next, m.prev, m.seek, m.end > 0, m.color, m.icon], state.timer && [state.timer.runs, state.timer.done], state.eye, state.notes.slice(0, room).map(function (n) { return n.id; })]);
     if (box.sig !== sig) {
       box.sig = sig; box.innerHTML = '';
+      if (y) {
+        var eye = make('section', 'otimer oeye'), says = make('b');
+        eye.innerHTML = '<span>' + glyph(y.cam || !y.mic ? 'cam' : 'micmute') + '</span>'; toggle(eye, 'live', live());
+        says.textContent = (y.who || 'An app') + (live() ? y.cam && y.mic ? ' sees and hears you' : y.cam ? ' uses the camera' : ' uses the microphone' : ' sees and hears nothing');
+        eye.appendChild(says);
+        if (y.cam) eye.appendChild(button('', glyph('flip'), 'The other camera', function () { U.post('/camera/flip').catch(U.oops); }));
+        eye.appendChild(button(live() ? 'main' : '', live() ? 'Stop' : 'Go on', '', function () { U.post('/camera/' + (live() ? 'stop' : 'go')).catch(U.oops); }));
+        box.appendChild(eye);
+      }
       if (m) {
         var s = make('section', 'omedia'), art = make('span', 'oart'), t = make('div', 'otext'), a = make('b'), b = make('span');
         put(art, m.art); a.textContent = m.title; b.textContent = m.artist;
@@ -303,7 +323,7 @@ var Island = (function () {
       if (!m && !state.notes.length) { var p = make('p', 'onone'); p.textContent = 'Music, videos and notifications appear here.'; box.appendChild(p); }
     }
     if (m) h += m.end > 0 ? 212 : 178;
-    h += 62 + Math.min(room, state.notes.length) * 60 + (!m && !state.notes.length ? 40 : 0) + 10;
+    h += (y ? 62 : 0) + 62 + Math.min(room, state.notes.length) * 60 + (!m && !state.notes.length ? 40 : 0) + 10;
     return { w: 520 * k, h: h * k, r: 38 * k };
   }
   function run() { // the bar moves by itself until the end of the piece
@@ -314,7 +334,7 @@ var Island = (function () {
   }
   function seekable(bar) {
     var id = null, i = bar.firstChild, to = 0, y0 = 0;
-    function at(e) { var r = bar.getBoundingClientRect(); to = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (progress) { progress.cancel(); progress = null; } i.style.transform = 'scaleX(' + to + ')'; text($('oat'), clockOf(to * state.media.end)); }
+    function at(e) { var r = bar.getBoundingClientRect(), was = to; to = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (progress) { progress.cancel(); progress = null; } i.style.transform = 'scaleX(' + to + ')'; text($('oat'), clockOf(to * state.media.end)); if (Math.floor(to * 10) !== Math.floor(was * 10)) U.buzz(to === 0 || to === 1 ? 'firm' : 'notch'); }
     bar.classList.add('can');
     bar.addEventListener('pointerdown', function (e) { if (!state.media || hushed()) return; id = e.pointerId; y0 = e.clientY; try { bar.setPointerCapture(id); } catch (x) { } at(e); });
     bar.addEventListener('pointermove', function (e) { if (e.pointerId !== id || !state.media) return; if (Math.abs(e.clientY - y0) > 40) { id = null; run(); return; } at(e); });
@@ -350,7 +370,7 @@ var Island = (function () {
     if (m && bar && !(bar.busy && bar.busy())) { text($('oat'), clockOf(mediaAt())); text($('oend'), clockOf(m.end)); }
   }
   setInterval(function () { if (open || state.timer) tick(); }, 500);
-  $('cicon').innerHTML = glyph('timer');
+  symbol('timer');
 
   // ---- fingers ----
   // A touch counts when it is meant: short, in one place, with one fingertip, and not while the island has just
@@ -381,6 +401,7 @@ var Island = (function () {
   hit.addEventListener('pointerdown', function (e) {
     var t = performance.now();
     if (touch || hushed() || t - lifted < 220 || others(e.pointerId) || Math.max(e.width || 0, e.height || 0) > 90) { touch = null; squeeze(false); return; }
+    U.buzz('press');
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, t: t, front: front, open: shown };
     try { hit.setPointerCapture(e.pointerId); } catch (x) { }
     squeeze(true);
@@ -437,6 +458,14 @@ var Island = (function () {
     if (state.timer && state.timer.done && !(was && was.done) && !open) say('Time’s up', 5000, 'timer');
     else step();
   }
+  function eye(m) { // what apps on the PC use of the tablet
+    var was = live(), y = m.cam || m.mic || m.off ? m : null, more = y && (y.cam && !(state.eye && state.eye.cam) || y.mic && !(state.eye && state.eye.mic));
+    state.eye = y; toggle(root, 'seen', live());
+    U.calm('open', ahead_);
+    if (live() && more && !open) say((y.cam ? 'Camera' : 'Microphone') + ' on: ' + (y.who || 'an app'), 2800, y.cam ? 'cam' : 'micmute');
+    else if (was && !live() && !y && !open) say('Camera and microphone are off', 1800, 'cam');
+    else step();
+  }
   var mic, low = 0;
   function stats(s) { // things worth a word
     if (s.micMuted !== null && mic !== undefined && mic !== null && s.micMuted !== mic) say(s.micMuted ? 'Microphone off' : 'Microphone on', 1800, s.micMuted ? 'micoff' : 'micmute');
@@ -448,5 +477,5 @@ var Island = (function () {
   if (document.fonts && document.fonts.load) document.fonts.load('500 16px Hanken').then(function () { render(); });
   // If anything here goes wrong, the deck goes on without it.
   function safe(f) { return function () { try { return f.apply(null, arguments); } catch (e) { U.trouble(e); } }; }
-  return { set: safe(set), say: safe(say), stats: safe(stats), fit: safe(fit), close: safe(close) };
+  return { set: safe(set), eye: safe(eye), say: safe(say), stats: safe(stats), fit: safe(fit), close: safe(close) };
 })();

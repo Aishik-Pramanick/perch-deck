@@ -1,151 +1,112 @@
-/* The touchpad, and the keyboard below it. This screen works out what the fingers mean; the PC gets how far
-   the pointer goes, clicks, and which keys are down. */
+/* The touchpad, and the keyboard below it. The PC works out what the fingers mean. This page only shows the
+   place, and the app around it tells the PC about every touch there. In a plain browser the page does that itself. */
 var Mouse = (function () {
   'use strict';
   var $ = U.$, make = U.make, toggle = U.toggle, pressable = U.pressable;
-  var root = $('mouse'), pad = $('mpad'), isOpen = false, hidden = false, ws = null, retry = null;
+  var root = $('mouse'), field = $('mfield'), isOpen = false, hidden = false, ws = null, retry = null, told = 0;
+  var app = window.DeckApp && DeckApp.pad ? DeckApp : null;
 
   function send(m) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); told = Date.now(); } }
   function connect() {
     clearTimeout(retry);
     if (!isOpen || hidden) return;
     var s = ws = new WebSocket('ws://' + location.host + '/pad');
+    s.onopen = function () { if (s === ws) place(); };
     s.onmessage = function (e) { var m = JSON.parse(e.data); if (s === ws && m.error) U.toast(m.error, 5000, 'warn'); };
     s.onclose = function () { if (s === ws) { ws = null; letGo(); if (isOpen) retry = setTimeout(connect, 700); } };
   }
-  var told = 0;
   setInterval(function () { // while something is held, the PC wants to hear that the tablet is still there
-    if (ws && Date.now() - told > 600 && (count || clicking || dragging || pressed('mbuttons') || Object.keys(down).length || armed.length)) send({ still: true });
+    if (ws && Date.now() - told > 600 && (Object.keys(fingers).length || Object.keys(down).length || armed.length)) send({ still: true });
   }, 350);
-  function pressed(id) { return !!$(id).querySelector('.on'); }
 
   // ---- the touchpad ----
-  // A tap holds the button down for a moment, so that a finger that comes right back can drag with it. That
-  // is how laptops do it: tap, then tap and pull.
-  var SLOP = 7, TAP = 230, AGAIN = 190;
-  var fingers = {}, count = 0, most = 0, began = 0, mode = '', from = null, clicking = null, dragging = false, last = 0, rolling = 0, flick = null;
-  var speed = +(U.memo('padspeed') || 50);
-  function gain() { return .55 * Math.pow(5, speed / 100); }
-  function list() { return Object.keys(fingers).map(function (k) { return fingers[k]; }); }
-  function middle() {
-    var l = list(), x = 0, y = 0, d = 0;
-    l.forEach(function (f) { x += f.x; y += f.y; });
-    if (l.length > 1) d = Math.sqrt(Math.pow(l[0].x - l[1].x, 2) + Math.pow(l[0].y - l[1].y, 2));
-    return { x: x / l.length, y: y / l.length, d: d };
+  // Where it is, for the PC and for the app. Nothing may lie on top of it, or the app would take its touches.
+  function place() {
+    if (!isOpen) { if (app) app.pad(''); return; }
+    var f = field.getBoundingClientRect(), shape = { w: f.width, h: f.height, left: part('mleft'), right: part('mright') };
+    function part(id) { var r = $(id).getBoundingClientRect(); return [r.left - f.left, r.top - f.top, r.width, r.height]; }
+    send({ shape: shape });
+    if (!app) return;
+    var free = !hidden && $('isleback').hidden && $('clipback').hidden && $('feelback').hidden;
+    app.pad(free ? JSON.stringify({ x: f.left / innerWidth, y: f.top / innerHeight, w: f.width / innerWidth, h: f.height / innerHeight, shape: shape }) : '');
   }
-  function unclick() { if (clicking) { clearTimeout(clicking); clicking = null; send({ b: 'left', on: false }); } }
-  function tap() { send({ b: 'left', on: true }); clicking = setTimeout(unclick, AGAIN); }
-  function stopRoll() { if (rolling) { cancelAnimationFrame(rolling); rolling = 0; } }
+  var watcher = new MutationObserver(function () { if (isOpen) place(); });
+  ['isleback', 'clipback', 'feelback'].forEach(function (id) { watcher.observe($(id), { attributes: true, attributeFilter: ['hidden'] }); });
+  window.addEventListener('resize', function () { if (isOpen) setTimeout(place, 0); });
 
+  // The slower way, for touches that the app doesn't take.
+  var fingers = {}, x0 = 0, y0 = 0;
+  function note(e) { fingers[e.pointerId] = [e.pointerId, e.clientX - x0, e.clientY - y0, e.pressure, Math.max(e.width, e.height)]; }
+  function tell(e, gone) {
+    var t = e.timeStamp;
+    send({ f: Object.keys(fingers).map(function (k) { return fingers[k]; }), t: Math.round(t * 10) / 10, a: Math.max(0, Math.round((performance.now() - t) * 10) / 10), x: !!gone });
+  }
   // Without this, the browser holds back the first millimetres of every touch.
-  pad.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
-  pad.addEventListener('pointerdown', function (e) {
+  field.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  field.addEventListener('pointerdown', function (e) {
     if (e.button > 0) return;
-    e.preventDefault(); stopRoll();
-    try { pad.setPointerCapture(e.pointerId); } catch (x) { }
-    var f = fingers[e.pointerId] = { x: e.clientX, y: e.clientY, el: make('i') };
-    glow(f); pad.appendChild(f.el);
-    count++;
-    toggle(root, 'used', true);
-    if (count === 1) {
-      most = 1; began = Date.now(); mode = ''; flick = null;
-      if (clicking) { clearTimeout(clicking); clicking = null; dragging = true; } // right after a tap: this one drags
-    } else {
-      most = Math.max(most, count);
-      if (mode === 'move' && count === 2) began = 0; // the hand came down late, so it is no tap
-      mode = '';
-    }
-    from = middle(); last = e.timeStamp;
+    e.preventDefault();
+    try { field.setPointerCapture(e.pointerId); } catch (x) { }
+    if (!Object.keys(fingers).length) { var r = field.getBoundingClientRect(); x0 = r.left; y0 = r.top; }
+    note(e); tell(e);
   });
-  function glow(f) { f.el.style.transform = 'translate(' + (f.x - pad.offsetLeft - root.firstElementChild.offsetLeft) + 'px,' + (f.y - pad.offsetTop) + 'px)'; }
-  pad.addEventListener('pointermove', function (e) {
-    var f = fingers[e.pointerId];
-    if (!f) return;
-    var dx = e.clientX - f.x, dy = e.clientY - f.y;
-    if (!dx && !dy) return;
-    f.x = e.clientX; f.y = e.clientY; glow(f);
-    var now = middle(), gx = now.x - from.x, gy = now.y - from.y, ms = Math.max(4, e.timeStamp - last);
-    last = e.timeStamp;
-    if (!mode) {
-      if (count === 1) { if (Math.abs(gx) + Math.abs(gy) < SLOP) return; mode = 'move'; dx = dy = 0; }
-      else if (count === 2) {
-        var apart = Math.abs(now.d - from.d), way = Math.abs(gx) + Math.abs(gy);
-        if (apart > 34 && apart > way * 1.4) { mode = 'zoom'; from = now; return; }
-        if (way > 9) { mode = 'roll'; from = now; }
-        return;
-      } else { if (count === 3 && Math.abs(gx) + Math.abs(gy) > 70) { mode = 'three'; three(gx, gy); } return; }
-    }
-    if (mode === 'move' && count === 1) {
-      var v = Math.sqrt(dx * dx + dy * dy) / ms, k = gain() * (.75 + Math.min(2, v * 1.15));
-      if (dx || dy) send({ m: [Math.round(dx * k * 100) / 100, Math.round(dy * k * 100) / 100] });
-    } else if (mode === 'roll') {
-      from = now;
-      roll(gx, gy);
-      if (!flick) flick = [];
-      flick.push([e.timeStamp, gx, gy]); if (flick.length > 12) flick.shift();
-    } else if (mode === 'zoom') {
-      if (Math.abs(now.d - from.d) > 4) { send({ z: Math.round((now.d - from.d) / 45 * 1000) / 1000 }); from = now; }
-    }
-  });
-  function roll(x, y) { send({ w: [Math.round(-x / 34 * 1000) / 1000, Math.round(-y / 34 * 1000) / 1000] }); }
+  field.addEventListener(U.rawMove ? 'pointerrawupdate' : 'pointermove', function (e) { if (fingers[e.pointerId]) { note(e); tell(e); } });
   ['pointerup', 'pointercancel'].forEach(function (t) {
-    pad.addEventListener(t, function (e) {
-      var f = fingers[e.pointerId];
-      if (!f) return;
-      delete fingers[e.pointerId]; pad.removeChild(f.el); count--;
-      if (count) { from = middle(); if (mode !== 'three') mode = mode === 'move' ? '' : mode; return; }
-      var short = Date.now() - began < TAP && !mode && t === 'pointerup';
-      if (dragging) {
-        dragging = false; send({ b: 'left', on: false });
-        if (short && most === 1) tap(); // two taps are a double click
-      } else if (short && most === 1) tap();
-      else if (short && most === 2) send({ c: 'right' });
-      else if (short && most === 3) send({ c: 'middle' });
-      else if (mode === 'roll' && t === 'pointerup') coast(e.timeStamp);
-      mode = '';
-    });
+    field.addEventListener(t, function (e) { if (fingers[e.pointerId]) { delete fingers[e.pointerId]; tell(e, t === 'pointercancel'); } });
   });
-  // A flick with two fingers rolls on for a moment, as pages do on a phone.
-  function coast(now) {
-    var l = (flick || []).filter(function (p) { return now - p[0] < 90; }), x = 0, y = 0;
-    if (l.length < 2) return;
-    l.forEach(function (p) { x += p[1]; y += p[2]; });
-    var ms = Math.max(16, now - l[0][0]); x = x / ms * 16; y = y / ms * 16; // pixels for each picture
-    if (Math.abs(x) + Math.abs(y) < 6) return;
-    if (Math.abs(x) < Math.abs(y) / 2) x = 0; else if (Math.abs(y) < Math.abs(x) / 2) y = 0;
-    rolling = requestAnimationFrame(function go() {
-      x *= .945; y *= .945;
-      if (Math.abs(x) + Math.abs(y) < .6 || !isOpen) { rolling = 0; return; }
-      roll(x, y); rolling = requestAnimationFrame(go);
-    });
-  }
-  function three(x, y) {
-    var keys = Math.abs(x) > Math.abs(y) ? ['alt', 'Tab'] : y < 0 ? ['win', 'Tab'] : ['win', 'd'];
-    keys.forEach(function (k) { send({ k: k, on: true }); });
-    keys.reverse().forEach(function (k) { send({ k: k, on: false }); });
-  }
   function letGo() {
-    stopRoll(); clearTimeout(clicking); clicking = null; dragging = false; count = 0; mode = '';
-    list().forEach(function (f) { if (f.el.parentNode) pad.removeChild(f.el); }); fingers = {};
-    ['mleft', 'mright'].forEach(function (id) { toggle($(id), 'on', false); });
+    fingers = {};
     for (var id in down) { clearInterval(down[id].again); toggle(down[id].el, 'on', false); }
     down = {}; armed = []; paintKeys();
   }
 
-  // The two buttons stay pressed for as long as a finger is on them, so another one can drag.
-  [['mleft', 'left', 'Left click'], ['mright', 'right', 'Right click']].forEach(function (b) {
-    var el = $(b[0]), id = null;
-    el.textContent = b[2];
-    el.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
-    el.addEventListener('pointerdown', function (e) {
-      if (id !== null || e.button > 0) return;
-      id = e.pointerId; try { el.setPointerCapture(id); } catch (x) { }
-      unclick(); toggle(el, 'on', true); send({ b: b[1], on: true });
+  // ---- how it feels ----
+  function choice(title, about, names, get, set) {
+    var row = make('div', 'mrow2'), h = make('b'), p = make('p'), seg = make('div', 'mseg');
+    h.textContent = title; p.textContent = about;
+    var all = names.map(function (n, i) {
+      var b = make('button'); b.type = 'button'; b.textContent = n; seg.appendChild(b);
+      b.addEventListener('pointerdown', function () { set(i); paint(); U.buzz('press'); }); // so that the finger feels what it chose
+      return b;
     });
-    ['pointerup', 'pointercancel'].forEach(function (t) {
-      el.addEventListener(t, function (e) { if (e.pointerId !== id) return; id = null; toggle(el, 'on', false); send({ b: b[1], on: false }); });
+    function paint() { var v = get(); all.forEach(function (b, i) { b.setAttribute('aria-pressed', i === v); }); }
+    row.appendChild(h); row.appendChild(p); row.appendChild(seg); row.paint = paint; paint();
+    return row;
+  }
+  function buildFeel() {
+    var box = $('feellist'); box.innerHTML = '';
+    if (U.shakes()) {
+      var level = U.shakeLevel(), strong = level > 0 ? level : 6;
+      var row = choice('Vibration', 'Slide for more or less. “Tablet’s own” feels like its Home and Back keys.', ['Off', 'Tablet’s own', ''], function () { var v = U.shakeLevel(); return v === U.OWN ? 1 : v ? 2 : 0; }, function (i) { U.shakeLevel([0, U.OWN, strong][i]); show(); });
+      var line = make('div', 'mtry'), key = make('button'), bar = make('div', 'bar'), at = strong * 10; key.type = 'button'; key.textContent = 'Try a button'; bar.appendChild(make('i')); bar.setAttribute('aria-label', 'Strength');
+      pressable(key, function () { });
+      var slide = U.slider(bar, function () { return at; }, function (v) {
+        at = Math.max(10, U.limit(v)); slide.show(at);
+        var n = Math.floor(at / 10); if (n !== strong || U.shakeLevel() !== n) { strong = n; U.shakeLevel(n); show(); row.paint(); }
+      }, 'press');
+      var show = function () { row.querySelector('.mseg').lastChild.textContent = 'Strength ' + strong; toggle(bar, 'dim', U.shakeLevel() < 1); };
+      slide.show(at); show();
+      line.appendChild(key); line.appendChild(bar); row.appendChild(line); box.appendChild(row);
+    }
+    box.appendChild(choice('Tap to click', 'When it is off, only the two buttons click.' + (U.shakes() ? ' A tap can only vibrate after the finger has left.' : ''), U.shakes() ? ['Off', 'On', 'With vibration'] : ['Off', 'On'], function () { return { 0: 0, 2: 2 }[U.memo('padtap')] === undefined ? 1 : +U.memo('padtap'); }, function (i) { U.memo('padtap', String(i)); }));
+    var g = make('div', 'mrow2 mhow');
+    [['tap1', 'One finger', 'moves the pointer.'], ['tapdrag', 'Tap, then drag', 'marks text or moves a window. So does holding “Left click”.'], ['tap2', 'Two fingers', 'scroll and zoom. A tap is a right-click.'], ['tap3', 'Three fingers', 'up show all windows, down the desktop, sideways the last app.']].forEach(function (x) {
+      var p = make('p'); p.innerHTML = glyph(x[0]) + '<span><b></b> </span>'; p.querySelector('b').textContent = x[1]; p.lastChild.appendChild(document.createTextNode(x[2])); g.appendChild(p);
     });
-  });
+    box.appendChild(g);
+  }
+  var feels = false;
+  function feel(on) {
+    if (on === feels) return;
+    feels = on; U.busy(280);
+    if (on) { buildFeel(); $('mfeel').hidden = false; $('mfeel').offsetWidth; }
+    toggle($('mfeel'), 'open', on); $('feelback').hidden = !on;
+    if (!on) setTimeout(function () { if (!feels) $('mfeel').hidden = true; }, 260);
+  }
+  $('mfeelon').innerHTML = glyph('mixer') + '<b>Feel</b>';
+  pressable($('mfeelon'), function () { feel(true); });
+  $('feelclose').innerHTML = glyph('x');
+  pressable($('feelclose'), function () { feel(false); }); pressable($('feelback'), function () { feel(false); });
 
   // ---- the keyboard ----
   // Each row: what a key says, how wide it is, and what it says with Shift. Fifteen units fill a row.
@@ -207,7 +168,7 @@ var Mouse = (function () {
     el.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || el.held) return;
       el.held = true; try { el.setPointerCapture(e.pointerId); } catch (x) { }
-      toggle(el, 'on', true);
+      toggle(el, 'on', true); U.buzz('key');
       if (k.name === 'caps') { caps = !caps; paintKeys(); return; }
       var d = down[e.pointerId] = { el: el, sent: says(k), at: Date.now(), used: false };
       clearTimeout(armEnd);
@@ -234,7 +195,7 @@ var Mouse = (function () {
   function keyboard(on, quiet) {
     if (on && !built) build();
     if (!on) disarm();
-    toggle(root, 'typing', on); $('mkeyson').setAttribute('aria-pressed', on);
+    toggle(root, 'typing', on); if (isOpen) place(); $('mkeyson').setAttribute('aria-pressed', on);
     if (!quiet) U.memo('padkeys', on ? '1' : '0');
   }
 
@@ -245,21 +206,24 @@ var Mouse = (function () {
   pressable($('mkeyson'), function () { keyboard(!root.classList.contains('typing')); });
   $('mclips').innerHTML = glyph('showclips') + '<b>Copied</b>';
   pressable($('mclips'), function () { Clips.open(); });
-  var bar = U.slider($('mspeed'), function () { return speed; }, function (v) { speed = U.limit(v); bar.show(speed); clearTimeout(keep); keep = setTimeout(function () { U.memo('padspeed', String(speed)); }, 600); }), keep;
+  var speed = +(U.memo('padspeed') || 50), keep;
+  var bar = U.slider($('mspeed'), function () { return speed; }, function (v) { speed = U.limit(v); bar.show(speed); clearTimeout(keep); keep = setTimeout(function () { U.memo('padspeed', String(speed)); }, 200); });
   bar.show(speed);
-  Array.prototype.forEach.call(document.querySelectorAll('#mhow i'), function (i) { i.innerHTML = glyph(i.dataset.g); });
+  $('mleft').textContent = 'Left click'; $('mright').textContent = 'Right click';
 
   function open() {
     if (isOpen) return;
     isOpen = true; hidden = false;
-    $('deck').hidden = true; root.hidden = false; toggle(root, 'used', false);
+    if (window.DeckApp && DeckApp.quick) DeckApp.quick(true); // Android then hands over each touch at once
+    $('deck').hidden = true; root.hidden = false;
     keyboard(U.memo('padkeys') === '1', true);
-    connect();
+    connect(); place();
   }
   function close() {
     if (!isOpen) return;
-    disarm(); unclick(); letGo();
-    isOpen = false; clearTimeout(retry);
+    disarm(); letGo(); feel(false);
+    if (window.DeckApp && DeckApp.quick) DeckApp.quick(false);
+    isOpen = false; clearTimeout(retry); place();
     if (ws) { var s = ws; ws = null; s.close(); }
     root.hidden = true; $('deck').hidden = false;
     window.dispatchEvent(new Event('resize'));
@@ -268,9 +232,11 @@ var Mouse = (function () {
     if (hidden === on) return;
     hidden = on;
     if (!isOpen) return;
-    letGo();
+    letGo(); place();
     if (on) { if (ws) { var s = ws; ws = null; s.close(); } } else connect();
   }
+  if (window.DeckApp && DeckApp.quick) DeckApp.quick(false); // a page that went away can't say so
+  if (app) app.pad('');
   $('mouseopen').innerHTML = glyph('showpad') + '<b>Touchpad</b>';
   pressable($('mouseopen'), open);
   if (navigator.maxTouchPoints > 0) $('mouseopen').hidden = false; // the PC itself has a mouse

@@ -26,6 +26,8 @@ var GLYPHS = {
   info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700h.01"/>',
   warn: '<path d="M12 4L21 19.500H3zM12 10v4.500M12 17h.01"/>',
   battery: '<rect x="3" y="7.500" width="16" height="9" rx="2"/><path d="M22 10.500v3M6.500 10.500v3"/>',
+  cam: '<rect x="3" y="6.500" width="12.500" height="11" rx="2.500"/><path d="M15.500 11l5.500-3.200v8.400L15.500 13"/>',
+  flip: '<path d="M4.600 10.500a7.600 7.600 0 0 1 14-2.600M19.400 13.500a7.600 7.600 0 0 1-14 2.600M19 3.800v4.200h-4.200M5 20.200V16h4.200"/>',
   micmute: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   micoff: '<path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5M5 11a7 7 0 0 0 11.4 5.4M19 11a7 7 0 0 1-.7 3M12 18v3M4 3l16 18"/>',
   screenoff: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M9 7.5l6 5M15 7.5l-6 5"/>',

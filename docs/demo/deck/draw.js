@@ -275,7 +275,7 @@ var Draw = (function () {
     }
   }
   // Moves arrive sooner through the raw event, where the browser has it.
-  pad.addEventListener('onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove', onMove);
+  pad.addEventListener(U.rawMove ? 'pointerrawupdate' : 'pointermove', onMove);
   function end(id) {
     var t = touches[id];
     if (!t) return;
@@ -330,7 +330,7 @@ var Draw = (function () {
           } else if (w === 'right click') right = on;
           else if (w) send({ key: i, on: on });
         }
-        el.addEventListener('pointerdown', function (e) { if (id !== null || e.button > 0) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (x) { } set1(true); });
+        el.addEventListener('pointerdown', function (e) { if (id !== null || e.button > 0) return; id = e.pointerId; try { el.setPointerCapture(id); } catch (x) { } U.buzz('press'); set1(true); });
         ['pointerup', 'pointercancel'].forEach(function (t) { el.addEventListener(t, function (e) { if (e.pointerId === id) { id = null; set1(false); } }); });
       }
     });
@@ -355,7 +355,7 @@ var Draw = (function () {
     var a = angle(e), d = ((a - ringAt + 540) % 360) - 180;
     ringAt = a; ringLeft += d; dot(a);
     var n = ringLeft > 0 ? Math.floor(ringLeft / STEP) : Math.ceil(ringLeft / STEP);
-    if (n) { ringLeft -= n * STEP; send({ ring: n }); }
+    if (n) { ringLeft -= n * STEP; send({ ring: n }); U.buzz('notch'); }
   });
   ['pointerup', 'pointercancel'].forEach(function (t) {
     ring.addEventListener(t, function (e) { if (e.pointerId === ringId) { ringId = null; ring.classList.remove('on'); } });
@@ -366,7 +366,7 @@ var Draw = (function () {
     var id = null;
     el.addEventListener('pointerdown', function (e) {
       if (e.button > 0) return;
-      id = e.pointerId; el.classList.add('down');
+      id = e.pointerId; el.classList.add('down'); U.buzz('press');
       if (el.hasPointerCapture && el.hasPointerCapture(id)) el.releasePointerCapture(id);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {

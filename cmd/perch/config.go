@@ -47,6 +47,10 @@ type Config struct {
 
 	Clips bool `json:"clips,omitempty"` // copied texts may be shown on the tablet
 
+	Camera     bool   `json:"camera,omitempty"`     // the tablet's camera is one of this PC
+	CameraSide string `json:"cameraSide,omitempty"` // back, or the one on the front
+	Mic        bool   `json:"mic,omitempty"`        // and its microphone
+
 	Island IslandSettings `json:"island,omitempty"`
 
 	Sound       string `json:"sound,omitempty"`       // "tablet" or "both" when the tablet is a speaker

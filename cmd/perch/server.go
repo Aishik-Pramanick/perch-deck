@@ -21,6 +21,7 @@ import (
 type App struct {
 	cfg   *Store
 	stats *Stats
+	loud  Loud // the volume, the moment it changes
 	link  *Link
 	ui    *UI
 	quit  func()
@@ -39,10 +40,14 @@ type App struct {
 	steps    runner
 	known    map[string]string // icons by their code
 	openNow  Feed              // the keys whose apps are open
+	memos    Feed              // something the tablet keeps was changed on the PC
 	aims     map[string]aim    // which windows belong to a key
 	clips    clipStore
-	pad      padHub
-	agent    atomic.Value // what the tablet's browser calls itself
+	eye      Eye                    // the tablet's camera and microphone
+	pad      padHub                 // the keyboard, and touches that come through the page
+	touches  padHub                 // touches straight from the app on the tablet
+	motor    atomic.Pointer[string] // what the tablet said about its vibration
+	agent    atomic.Value           // what the tablet's browser calls itself
 
 	newestURL string      // where to ask for the newest version
 	copyDir   string      // where the daily copies of the settings are
@@ -78,10 +83,12 @@ func newApp(cfg *Store) *App {
 		revSubs: map[chan struct{}]struct{}{}, icons: map[string][]byte{}, keysRev: 1, speed: make(chan string, 4), newestURL: newestURL}
 	a.stats.battery = a.link.tabletBattery
 	a.stats.correct = a.correct
+	a.loud.ring = make(chan struct{}, 1)
+	a.stats.changes = a.loud.count
 	a.quit = func() { a.leave(); os.Exit(0) }
 	a.link.watching = func() int { return int(a.onTablet.Load()) }
 	a.link.helped = func() bool { return serviceState() == "running" }
-	a.lights = &Lights{screens: screens, read: readCable, write: writeCable, dim: dimScreen, tablet: func() (int, bool) { return tabletLevel(a.link) }, toTablet: a.link.setBrightness}
+	a.lights = &Lights{screens: screens, read: readCable, write: writeCable, dim: dimScreen, tablet: func() (int, bool) { return tabletLevel(a.link) }, toTablet: a.link.setBrightness, partner: newPartner()}
 	return a
 }
 
@@ -397,8 +404,14 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) {
 	defer a.front.unsubscribe(front)
 	openNow := a.openNow.subscribe()
 	defer a.openNow.unsubscribe(openNow)
+	memos := a.memos.subscribe()
+	defer a.memos.unsubscribe(memos)
 	off := a.off.subscribe()
 	defer a.off.unsubscribe(off)
+	loud := a.loud.feed.subscribe()
+	defer a.loud.feed.unsubscribe(loud)
+	eye := a.eye.feed.subscribe()
+	defer a.eye.feed.unsubscribe(eye)
 	island := a.island.feed.subscribe()
 	defer a.island.feed.unsubscribe(island)
 	look, lights, apps := a.look.subscribe(), a.lights.feed.subscribe(), a.appsFeed.subscribe()
@@ -431,8 +444,14 @@ func (a *App) events(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(w, "event: front\ndata: %s\n\n", b)
 		case b := <-openNow:
 			fmt.Fprintf(w, "event: running\ndata: %s\n\n", b)
+		case b := <-memos:
+			fmt.Fprintf(w, "event: memo\ndata: %s\n\n", b)
 		case b := <-off:
 			fmt.Fprintf(w, "event: off\ndata: %s\n\n", b)
+		case b := <-loud:
+			fmt.Fprintf(w, "event: volume\ndata: %s\n\n", b)
+		case b := <-eye:
+			fmt.Fprintf(w, "event: eye\ndata: %s\n\n", b)
 		case b := <-island:
 			fmt.Fprintf(w, "event: island\ndata: %s\n\n", b)
 		case b := <-apps:
@@ -590,6 +609,8 @@ func (a *App) deckHandler() http.Handler {
 	a.islandRoutes(mux)
 	a.soundRoutes(mux)
 	a.stageRoutes(mux)
+	a.eyeRoutes(mux)
+	a.loudRoutes(mux)
 	mux.HandleFunc("POST /volume", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Level *int  `json:"level"`
@@ -625,6 +646,7 @@ func (a *App) settingsHandler() http.Handler {
 	mux := http.NewServeMux()
 	a.static(mux)
 	mux.HandleFunc("GET /{$}", a.page("settings.html"))
+	a.eyeSettings(mux)
 	a.soundRoutes(mux)
 	a.followRoutes(mux)
 	a.helpRoutes(mux)
@@ -684,7 +706,7 @@ func (a *App) settingsHandler() http.Handler {
 			"keys": a.cfg.get().Keys, "follow": a.ruleViews(), "rev": a.rev(), "link": a.link.status(), "actions": acts, "folders": folderList,
 			"autostart": a.cfg.get().Autostart, "autostartBy": a.autostart.Load(), "boot": a.boot, "lockScreen": serviceState(), "lockOld": serviceState() == "running" && installedService() != 0 && installedService() < serviceVersion, "linkedAfter": a.link.linkedAfter.Load(), "cpuTemp": a.stats.cpuTempFound(), "watching": a.onTablet.Load(), "version": version,
 			"lights": a.lights.now(), "look": a.currentLook(), "island": a.cfg.get().Island, "notes": a.island.sharing(), "color": a.cfg.get().Color, "mode": a.cfg.get().Mode, "turnedOff": len(a.cfg.get().TurnedOff), "battery": a.link.tabletBattery(), "customUI": a.ui.custom(),
-			"draw": a.cfg.draw(), "drawing": a.drawStatus(), "kits": a.kitState(), "clips": a.cfg.get().Clips, "tools": a.link.toolsState(),
+			"draw": a.cfg.draw(), "drawing": a.drawStatus(), "kits": a.kitState(), "clips": a.cfg.get().Clips, "shakes": a.shakeLevel(), "camOld": a.cfg.get().Camera && !cameraReady(), "tools": a.link.toolsState(),
 		})
 	})
 	mux.HandleFunc("GET /apps", func(w http.ResponseWriter, r *http.Request) { reply(w, a.appList()); a.freshenApps() })

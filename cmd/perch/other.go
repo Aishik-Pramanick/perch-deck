@@ -411,6 +411,20 @@ func screenShot(sc Screen, w, h int, img *image.RGBA) (*image.RGBA, error) {
 func listInStart(string) {}
 
 // The touchpad, copied texts and open apps for design work.
+var (
+	madeUp       = image.Pt(960, 540)
+	madeUpHidden bool
+)
+
+func cursorAt() (image.Point, bool, bool) { return madeUp, !madeUpHidden, true }
+func desks() []image.Rectangle {
+	return []image.Rectangle{image.Rect(0, 0, 2560, 1440), image.Rect(2560, 180, 4480, 1260)}
+}
+func placeMouse(x, y int) error {
+	penNote("mouse %d %d", x-madeUp.X, y-madeUp.Y)
+	madeUp = image.Pt(x, y)
+	return nil
+}
 func moveMouse(x, y int) error      { penNote("mouse %d %d", x, y); return nil }
 func pressMouse(flags uint32) error { penNote("button %#x", flags); return nil }
 func rollMouse(x, y int) error      { penNote("roll %d %d", x, y); return nil }
@@ -459,3 +473,63 @@ func raiseWindow(h uintptr) bool        { penNote("raise %d", h); return true }
 func startWatcher()                     {}
 func runWatcher(pid uint32, dir string) {}
 func windowsName() string               { return "Windows 11 Pro 25H2 (26200.1)" }
+
+func installCamera() error        { return nil }
+func cameraReady() bool           { return true }
+func (a *App) addCamera() error   { return a.startCamera() }
+func (a *App) startCamera() error { return nil }
+func (a *App) dropCamera()        {}
+func (a *App) watchMic() { // DEMO_EYE is a file that says who looks and who listens
+	var end func()
+	for was := ""; ; time.Sleep(200 * time.Millisecond) {
+		b, _ := os.ReadFile(os.Getenv("DEMO_EYE"))
+		if string(b) == was {
+			continue
+		}
+		was = string(b)
+		looks, hears, _ := strings.Cut(was, "|")
+		if end != nil {
+			end()
+			end = nil
+		}
+		if looks != "" {
+			end = a.lookThrough(looks)
+		}
+		a.eye.mu.Lock()
+		a.eye.hears = hears
+		a.eye.mu.Unlock()
+		a.tellEye()
+	}
+}
+func micCable() string { return demoCable }
+
+var demoCable = os.Getenv("DEMO_CABLE")
+
+// DEMO_VOLUME is a file with "level muted", as if somebody pressed the volume keys.
+func hearVolume(came func(level int, muted bool), _ func() bool) {
+	for was := ""; os.Getenv("DEMO_VOLUME") != ""; time.Sleep(5 * time.Millisecond) {
+		b, _ := os.ReadFile(os.Getenv("DEMO_VOLUME"))
+		if string(b) == was {
+			continue
+		}
+		was = string(b)
+		var level int
+		var muted bool
+		if n, _ := fmt.Sscan(was, &level, &muted); n == 2 {
+			_ = setVolume(&level, &muted)
+			came(level, muted)
+		}
+	}
+}
+func volumeSettled() {}
+
+func askPowerDisplay(string) (string, error) { return "", errNoPartner }
+func powerDisplayIDs() map[string]string     { return nil }
+func renewPowerDisplay() error               { return nil }
+func powerDisplaySaved() string              { return "" }
+func powerDisplayOpen() bool                 { return false }
+
+func steadySteps(every time.Duration) (wait, end func()) {
+	t := time.NewTicker(every)
+	return func() { <-t.C }, t.Stop
+}

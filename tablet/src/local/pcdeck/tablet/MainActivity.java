@@ -29,7 +29,8 @@ import java.net.URL;
 
 /** Shows the deck full screen. The PC does the work; this only draws the page it serves over USB. */
 public class MainActivity extends Activity {
-    private static final String DECK = "http://localhost:8777/";
+    private static final int PORT = 8777;
+    private static final String DECK = "http://localhost:" + PORT + "/";
     private static final int CHECK_MS = 4000;
     private static final int WAITING_MS = 700; // look often while waiting for the PC
     private static final int NIGHT_MS = 250;   // and more often after the screen came on
@@ -39,13 +40,19 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Night night = new Night();
     private WebView web;
+    private Pad pad;
     private TextView wait;
     private boolean loaded;
     private int misses;
     private long lostAt;
     private volatile boolean active, dark;
+    private volatile boolean quick; // the page itself takes the touches of its touchpad
     private Thread checker;
     private Speaker speaker; // while the tablet plays the PC's sound
+    private Lens lens;       // while an app on the PC looks through the tablet's camera
+    private Ear ear;         // while one listens to its microphone
+    private String see = ""; // which camera the PC wants, and whether it wants to listen
+    private boolean hear;
 
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { night.woke(SystemClock.elapsedRealtime(), plugged()); }
@@ -65,9 +72,25 @@ public class MainActivity extends Activity {
                 @Override public void run() { if (!night.on) sleep(false); }
             });
         }
+        @JavascriptInterface public void quick(boolean on) { quick = on; }
+        /** Where the touchpad lies on the page, or nothing when it is closed. */
+        @JavascriptInterface public void pad(final String place) {
+            ui.post(new Runnable() {
+                @Override public void run() { pad.place(night.on ? "" : place, web); }
+            });
+        }
+        @JavascriptInterface public boolean shakes() { return pad.shakes(); }
+        @JavascriptInterface public void buzz(int n) { pad.buzz(n); }
+        @JavascriptInterface public String motor() { return pad.motor(); }
         @JavascriptInterface public void sound(final boolean on) {
             ui.post(new Runnable() {
                 @Override public void run() { speak(on && !night.on); }
+            });
+        }
+        /** The camera and the microphone for the PC. side is front, back or nothing. */
+        @JavascriptInterface public void eye(final String side, final boolean mic) {
+            ui.post(new Runnable() {
+                @Override public void run() { see = side; hear = mic; watch(true); }
             });
         }
     }
@@ -92,6 +115,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setUserAgentString(s.getUserAgentString() + " PCDeck/2");
+        pad = new Pad(this, PORT);
         web.addJavascriptInterface(new Bridge(), "DeckApp");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -111,6 +135,7 @@ public class MainActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(pad, new FrameLayout.LayoutParams(0, 0));
         root.addView(wait, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         root.setOnSystemUiVisibilityChangeListener(new View.OnSystemUiVisibilityChangeListener() {
@@ -136,7 +161,9 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         web.onResume();
+        pad.go(true);
         active = true;
+        watch(true);
         misses = 0;
         night.woke(SystemClock.elapsedRealtime(), plugged());
         checker = new Thread(new Runnable() {
@@ -156,7 +183,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         active = false;
+        watch(false);
         if (checker != null) checker.interrupt();
+        pad.go(false);
         web.onPause();
         super.onStop();
     }
@@ -165,6 +194,8 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         unregisterReceiver(screenOn);
         speak(false);
+        watch(false);
+        pad.place("", web);
         web.destroy();
         super.onDestroy();
     }
@@ -175,6 +206,8 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
         night.touched(SystemClock.elapsedRealtime());
+        // Android collects moves and hands them over once for each picture. The touchpad wants them right away.
+        if (quick && e.getActionMasked() == MotionEvent.ACTION_DOWN) getWindow().getDecorView().requestUnbufferedDispatch(e);
         return super.dispatchTouchEvent(e);
     }
 
@@ -210,6 +243,7 @@ public class MainActivity extends Activity {
             if (!loaded) {
                 loaded = true;
                 wait.setText("");
+                pad.place("", web);
                 web.loadUrl(DECK);
                 ui.postDelayed(reveal, REVEAL_MS); // if the page takes this long, show how far it got
             }
@@ -230,10 +264,24 @@ public class MainActivity extends Activity {
         else { speaker.stop(); speaker = null; }
     }
 
+    /** Starts and stops the camera and the microphone, as the PC wants. Android only allows them while the app is in front. */
+    private void watch(boolean may) {
+        may = may && active && !night.on;
+        boolean front = !"back".equals(see), look = may && ("front".equals(see) || !front), listen = may && hear;
+        if (lens != null && (!look || !lens.is(front))) { lens.stop(); lens = null; }
+        if (look && lens == null) lens = new Lens(this, PORT, front);
+        if (ear != null && !listen) { ear.stop(); ear = null; }
+        if (listen && ear == null) ear = new Ear(this, PORT);
+    }
+
     /** Switches the screen off: first black and without light, then really off. */
     private void sleep(boolean gone) {
         night.begin(plugged(), gone);
         speak(false);
+        see = "";
+        hear = false;
+        watch(false);
+        pad.place("", web);
         dark = true;
         loaded = false;
         ui.removeCallbacks(reveal);

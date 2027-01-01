@@ -315,6 +315,7 @@ func (a *App) changeVolume(level *int, muted *bool) error {
 
 // leave gives the PC its speaker back before the program ends. The choice stays for the next start.
 func (a *App) leave() {
+	a.dropCamera()
 	a.stage.mu.Lock()
 	a.stage.mode = ""
 	a.stage.mu.Unlock()

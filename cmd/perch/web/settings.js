@@ -681,6 +681,7 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
   }
   $('lockscreen').onchange = () => setLock($('lockscreen').checked);
 
+  $('shakes').onchange = async () => { try { await api('POST', '/shakes', { level: +$('shakes').value }); } catch (e) { toast(e.message); } $('shakes').blur(); refresh(); };
   $('clips').onchange = async () => { try { await api('POST', '/clips', { on: $('clips').checked }); } catch (e) { toast(e.message); } $('clips').blur(); refresh(); };
 
   // ---- new versions and reports ----
@@ -736,16 +737,48 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
   drawDays();
 
   // ---- one thing that needs you ----
-  let last = null;
+  let last = null, adding = false; // while Windows asks about the camera
   function showNotice(s) {
     const here = location.hash.slice(1) || 'keys';
     let text = '', name = '', run = null;
     if (locking) text = locking;
     else if (s.lockOld) { text = 'The tablet’s lock screen has an update. Windows asks for permission once.'; name = 'Update'; run = () => setLock(true); }
+    else if (s.camOld && !adding) { text = 'The camera has an update. Windows asks for permission once.'; name = 'Update'; run = async () => { adding = true; showNotice(s); try { await camera({ on: true }); } finally { adding = false; refresh(); } }; }
     else if (!s.link.busy && !s.link.ready && here !== 'general') { text = s.link.chosen ? 'Your tablet isn’t connected. You can change everything here meanwhile.' : 'Connect your tablet to see the deck on it.'; name = 'Show how'; run = () => { location.hash = 'general'; }; }
     $('notice').hidden = !text; $('noticetext').textContent = text;
     $('noticego').hidden = !name; $('noticego').textContent = name; $('noticego').onclick = run;
   }
+
+  // ---- the tablet's camera and microphone ----
+  function showCamera(c) {
+    if (!adding) $('cam').checked = c.on;
+    $('camsay').textContent = adding ? 'Windows asks for your permission' : c.on && c.can ? c.can : c.who ? `${c.who} uses it now` : c.on ? 'Choose “Perch Camera” in your app' : 'Windows 11 asks for your permission once';
+    $('camsay').classList.toggle('bad', !adding && c.on && !!c.can);
+    all('[name=camside]').forEach(r => { r.checked = r.value === c.side; });
+    if ($('campic').src && !$('campic').hidden) $('camtry').textContent = c.bad || 'This shows what the tablet sends. Nothing is recorded.';
+    if (document.activeElement !== $('mic')) $('mic').checked = c.mic;
+    $('micsay').textContent = !c.cable ? 'Windows can’t add a microphone by itself. It needs the program below.' : c.hears ? `${c.hears} uses it now` : c.mic ? `Choose “${c.cable}” as the microphone in your app` : `Works through “${c.cable}”`;
+    $('mic').disabled = !c.cable; $('cable').hidden = !!c.cable;
+    $('micmeter').hidden = !c.listens; $('loud').firstElementChild.style.transform = `scaleX(${Math.min(1, Math.sqrt(c.loud)).toFixed(3)})`;
+  }
+  async function camera(change) {
+    try { showCamera(await api('POST', '/camera', change)); } catch (e) { toast(e.message); lookCamera(); }
+  }
+  async function lookCamera() { try { showCamera(await api('GET', '/camera')); } catch (e) { /* the notice at the top says it */ } }
+  $('cam').onchange = async () => { adding = $('cam').checked; const on = adding; if (adding) $('camsay').textContent = 'Windows asks for your permission'; $('cam').disabled = true; try { await camera({ on }); } finally { adding = false; $('cam').disabled = false; lookCamera(); } };
+  $('mic').onchange = () => { $('mic').blur(); camera({ mic: $('mic').checked }); };
+  all('[name=camside]').forEach(r => { r.onchange = () => camera({ side: r.value }); });
+  function peekCamera(on) {
+    const p = $('campic');
+    $('camlook').textContent = on ? 'Hide' : 'Show';
+    p.hidden = !on;
+    if (on) p.src = '/camera/live?' + Date.now(); else p.removeAttribute('src');
+  }
+  $('camlook').onclick = () => peekCamera($('campic').hidden);
+  addEventListener('hashchange', () => { if (location.hash !== '#camera') peekCamera(false); else lookCamera(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) peekCamera(false); }); // no light in the tablet's camera for a window that nobody sees
+  setInterval(() => { if (!document.hidden && location.hash === '#camera') lookCamera(); }, 700);
+  if (location.hash === '#camera') lookCamera();
 
   let fresh = true, version = '';
   async function refresh() {
@@ -768,6 +801,7 @@ parts.push(title('Single keys'), part('caps4', SINGLE.map(([t, n]) => { const b 
     all('[name=color]').forEach(r => { r.checked = r.value === s.color; });
     $('ver').textContent = `Perch ${s.version}` + (s.customUI ? ', with the screen files from the “ui” folder' : '');
     if (document.activeElement !== $('clips')) $('clips').checked = s.clips;
+    if (document.activeElement !== $('shakes')) $('shakes').value = s.shakes;
     const ks = JSON.stringify(s.kits);
     if (ks !== kitSig) { kitSig = ks; kits = s.kits; if (kit) kit = kits.find(k => k.id === kit.id && k.have && !k.own) || null; drawGrid(); }
     $('temp').textContent = s.cpuTemp ? 'Comes from LibreHardwareMonitor' : 'Windows doesn’t share it. It appears when LibreHardwareMonitor runs with its Remote Web Server on.';

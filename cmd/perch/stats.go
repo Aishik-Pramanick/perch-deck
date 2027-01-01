@@ -35,6 +35,7 @@ type Snapshot struct {
 	Disks    []Disk   `json:"disks"`
 	Volume   *int     `json:"volume"`
 	Muted    bool     `json:"muted"`
+	VolumeN  uint32   `json:"volumeN"` // the last change that this volume takes in
 	MicMuted *bool    `json:"micMuted"`
 	Output   string   `json:"output"` // what the PC plays through
 	Tablet   *Battery `json:"tablet"`
@@ -49,12 +50,13 @@ type Stats struct {
 	hasT bool
 
 	correct func(*Snapshot)
+	changes func() uint32 // of the volume
 	battery func() *Battery
 	rec     *Recorder
 }
 
 func newStats() *Stats {
-	return &Stats{subs: map[chan []byte]struct{}{}, kick: make(chan struct{}, 1), temp: &lhmReader{}, battery: func() *Battery { return nil }}
+	return &Stats{subs: map[chan []byte]struct{}{}, kick: make(chan struct{}, 1), temp: &lhmReader{}, battery: func() *Battery { return nil }, changes: func() uint32 { return 0 }}
 }
 
 func (s *Stats) subscribe() chan []byte {
@@ -123,6 +125,7 @@ func (s *Stats) run() {
 			n++
 			snap.Seq = n
 		}
+		snap.VolumeN = s.changes() // before the volume is read
 		snap.Volume, snap.Muted, snap.MicMuted = audioState()
 		if snap.Output = outputName(); s.correct != nil {
 			s.correct(&snap)

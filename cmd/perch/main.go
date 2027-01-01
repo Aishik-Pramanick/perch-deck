@@ -23,7 +23,7 @@ const (
 )
 
 // version is shown in settings and decides whether a newly opened copy replaces a running one.
-var version = "2.17.0"
+var version = "2.20.1"
 
 func main() {
 	background := flag.Bool("background", false, "start without opening the settings page")
@@ -33,6 +33,7 @@ func main() {
 	watch := flag.Uint("watch", 0, "used by Perch to start again after a crash")
 	enter := flag.Bool("enter", false, "used by the service on the sign-in screen")
 	install := flag.Bool("install-service", false, "install the lock screen service")
+	camera := flag.Bool("add-camera", false, "add the tablet's camera to Windows")
 	remove := flag.Bool("remove-service", false, "remove the lock screen service")
 	serial := flag.String("serial", "", "tablet for the service")
 	adb := flag.String("adb", "", "adb.exe to copy for the service")
@@ -51,6 +52,12 @@ func main() {
 		return
 	case *enter:
 		os.Exit(enterOnSignIn())
+	case *camera:
+		if err := installCamera(); err != nil {
+			showError("The camera couldn't be added.\n\n" + err.Error())
+			os.Exit(1)
+		}
+		return
 	case *install, *remove:
 		var err error
 		if *install {
@@ -120,16 +127,19 @@ func main() {
 	app.stats.rec = newRecorder(filepath.Join(dir, "cpu.txt"))
 	app.stats.rec.about = aboutProc
 	go app.stats.run()
+	go app.followVolume()
 	go app.link.run()
 	go app.ui.watch()
 	go app.watchLook()
 	go app.lights.run(func() bool { return app.stats.watchers() > 0 })
+	go app.lights.withPartner(func() bool { return app.stats.watchers() > 0 })
 	go app.addApps()
 	go app.warmIcons()
 	go app.followFront()
 	go app.watchOpen()
 	go app.watchClips()
 	app.startStage()
+	go app.startEye()
 	go app.keepCopies()
 	app.island.locked = pcLocked
 	go app.followIsland()

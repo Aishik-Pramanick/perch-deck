@@ -9,12 +9,14 @@ Everything Perch can do, and how to set it up. The settings folder and the Windo
 - [Touchpad and keyboard](#touchpad-and-keyboard)
 - [Copied texts](#copied-texts)
 - [Sound](#sound)
+- [Camera and microphone](#camera-and-microphone)
 - [Brightness](#brightness)
 - [The island](#the-island)
 - [The PC's screen](#the-pcs-screen)
 - [Drawing](#drawing)
 - [Lock screen](#lock-screen)
 - [On and off with the PC](#on-and-off-with-the-pc)
+- [Vibration](#vibration)
 - [Colors](#colors)
 - [Backup](#backup)
 - [Updates](#updates)
@@ -39,7 +41,7 @@ Everything Perch can do, and how to set it up. The settings folder and the Windo
 
 ## Pages and all apps
 
-Swipe the apps left or right for more pages. "All apps", or a swipe up, shows everything in your Start menu. Tap an app to open it on the PC. The letters at the side narrow the list.
+Swipe the apps left or right for more pages. "All apps", or a swipe up, shows everything in your Start menu. Tap an app to open it on the PC, or swipe down to close the list. The letters at the side narrow the list.
 
 - A small dot marks apps that are open on the PC. Tapping such a key brings the app to the front. Tap it again to go to the app's next window, or to open another one if there is only one.
 - To arrange: hold any app key. Drag a key onto another place, or to the side for the next page. The x removes it and + adds an app. Tap Done to keep it.
@@ -81,7 +83,8 @@ Tap Touchpad on the tablet.
 - To drag, tap, put the finger down again at once and pull. Or hold "Left click" with one finger and move with another.
 - Two fingers scroll, and zoom when you spread them. A tap with two is a right-click.
 - Three fingers up show all windows, down the desktop, and sideways the last app. A tap with three is a middle click.
-- "Speed" sets how far the pointer goes. The mouse settings of Windows count as well.
+- "Speed" sets how far the pointer goes. The mouse speed in Windows has no part in it.
+- "Feel" sets whether a tap clicks, and how the tablet vibrates.
 - "Keyboard" shows a full PC keyboard. Tap Shift, Ctrl or Alt for the next key only, or hold it like on a real keyboard. The keys are laid out as on a US keyboard, and you get the character you see, whatever keyboard your PC has.
 - It is off while the PC is locked, and it can't reach programs that run as administrator.
 
@@ -102,6 +105,21 @@ The button on the Volume card opens the sound panel. At the top you choose what 
 - When the cable is pulled or Perch is closed, the PC's own speaker comes back by itself after about 3 seconds.
 - Choosing another output in Windows ends it too. "Next speaker" on a key includes the tablet.
 
+## Camera and microphone
+
+The tablet can be the webcam of your PC. Open **Camera** in Perch and switch on **Perch Camera**. Windows asks for your permission once, because it has to add the camera for all programs. Then choose "Perch Camera" in your app. This needs Windows 11.
+
+This is new and experimental. The Windows Camera app doesn't show it yet, and other apps may not either. If you try it, [tell us which apps work](https://github.com/Aishik-Pramanick/perch-deck/issues).
+
+- The camera runs only while an app looks. The island on the tablet then shows a green camera. Tap it to see which app it is, to switch between the front and the back camera, or to stop it.
+- **Show** in Perch lets you see the picture yourself. Nothing is recorded.
+- The picture is 1280 by 720, up to 30 times a second. An old camera needs good light.
+- If an app was open before you switched the camera on, close it and open it again.
+
+Windows can't add a microphone by itself. For that you need [VB-CABLE](https://vb-audio.com/Cable/), a free program by VB-Audio. Install it, restart the PC, and switch on **The tablet's microphone** in Perch. In your app, choose "CABLE Output" as the microphone. If your PC is silent after installing it, choose your own speakers again in the sound menu of Windows.
+
+While the PC is locked, both are off.
+
 ## Brightness
 
 The bars on the tablet carry the names your monitors report. Drag one to change it, or tap beside the level for five steps. "Together" moves all screens by the same amount.
@@ -109,6 +127,8 @@ The bars on the tablet carry the names your monitors report. Drag one to change 
 - The change goes to the monitor over its own cable (DDC/CI), as if you used the monitor's buttons.
 - If a monitor doesn't take such orders, Perch darkens its picture instead, and the settings page says so. Most monitors have a DDC/CI switch in their own menu. Laptop screens are always darkened this way.
 - Perch's log says what each monitor answered.
+
+If you also use Power Display from Microsoft PowerToys (0.103 or newer), both stay in step. Move a slider there, and the tablet follows once you hold it still. Move one on the tablet, and Power Display follows when you let go. There is nothing to set up.
 
 ## The island
 
@@ -174,6 +194,14 @@ When the PC shuts down, restarts or goes to sleep, the tablet's screen goes off 
 - If the cable is pulled or Perch is closed, the screen goes off after 20 seconds.
 - For this, the tablet app is a "device admin" that may switch the screen off, and nothing else.
 
+## Vibration
+
+The tablet answers your finger: a click for a button or key, a small notch for each tenth of a slider, and a longer one where the slider ends or when you hold a key.
+
+It feels like the tablet's own Home and Back keys, because Android does it the way the maker has set it. If you want more or less, open Touchpad and then "Feel", and drag the slider there: each step vibrates as strongly as it will be. The same choice is under General in Perch. Tablets without a motor stay quiet.
+
+A tap on the touchpad can only vibrate after your finger has left, which few people like, so it is off. "With vibration" under "Tap to click" turns it on.
+
 ## Colors
 
 The tablet follows Windows: the accent color, and dark or light. Change them in Windows under Settings > Personalization > Colors, and the tablet changes within two seconds, lock screen included. It uses the Windows mode, the one for the taskbar and Start. To keep one look whatever Windows does, choose it in the settings, under Screens.
@@ -228,4 +256,4 @@ Copy the folder `cmd/perch/web` from the source code next to `Perch.exe` and ren
 
 ## Remove Perch
 
-In the settings, under General: switch off the lock screen, press "Stop using it", and switch off "Start with Windows". Quit it from the icon near the clock, then delete the exe and `%APPDATA%\PC Deck`. In the Start menu, right-click Perch, choose "Open file location" and delete that shortcut. Turn off USB debugging on the tablet.
+In the settings, under General: switch off the lock screen, press "Stop using it", and switch off "Start with Windows". Quit it from the icon near the clock, then delete the exe and `%APPDATA%\PC Deck`, and `C:\Program Files\Perch` if you used the camera. In the Start menu, right-click Perch, choose "Open file location" and delete that shortcut. Turn off USB debugging on the tablet.

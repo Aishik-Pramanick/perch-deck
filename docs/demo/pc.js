@@ -188,14 +188,42 @@
 
   // ---- the touchpad and the keyboard ----
   function type(t) { if (front() !== 'Notes') openApp('Notes'); change('type', { text: t }); }
-  var held = {};
+  var held = {}, shape = null, was = {}, hand = { most: 0 };
+  function mouse(m) { if (pc.dark) change('wake'); tell('mouse', m); }
+  // The real program works out much more than this. For the made-up PC, a few gestures are enough.
+  function touch(f, t) {
+    var on = {}, pad = [], dx = 0, dy = 0;
+    function zone(x, y) { return !shape ? '' : ['left', 'right'].filter(function (n) { var r = shape[n]; return x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3]; })[0] || ''; }
+    f.forEach(function (c) {
+      var o = was[c[0]], z = o ? o.z : zone(c[1], c[2]);
+      if (!o && z) mouse({ b: z, on: true });
+      on[c[0]] = { x: c[1], y: c[2], z: z };
+      if (!z) { pad.push(c); if (o) { dx += c[1] - o.x; dy += c[2] - o.y; } }
+    });
+    for (var id in was) if (!on[id] && was[id].z) mouse({ b: was[id].z, on: false });
+    if (pad.length && !hand.most) hand = { most: 0, since: t, far: 0, last: t };
+    if (pad.length > hand.most) hand.most = pad.length;
+    if (pad.length) {
+      dx /= pad.length; dy /= pad.length; hand.far += Math.abs(dx) + Math.abs(dy);
+      if (hand.far > 5 && (dx || dy)) {
+        if (pad.length > 1) mouse({ w: [-dx / 34, -dy / 34] });
+        else if (hand.most < 2) { var v = Math.sqrt(dx * dx + dy * dy) / Math.max(4, t - hand.last), g = Math.min(6, .8 + 2.4 * v); mouse({ m: [dx * g, dy * g] }); }
+      }
+      hand.last = t;
+    } else if (hand.most) {
+      if (hand.far <= 8 && t - hand.since < 280) { var b = hand.most > 1 ? 'right' : 'left'; mouse({ b: b, on: true }); mouse({ b: b, on: false }); }
+      hand = { most: 0 };
+    }
+    was = on;
+  }
   window.WebSocket = function (url) {
     var me = this; me.readyState = 0; me.close = function () { me.readyState = 3; };
     if (!/\/pad$/.test(url)) { setTimeout(function () { me.readyState = 3; }, 0); return; }
     setTimeout(function () { me.readyState = 1; if (me.onopen) me.onopen({}); }, 10);
     me.send = function (s) {
       var m = JSON.parse(s), k = m.k;
-      if (m.m || m.w || m.b || m.c) { if (pc.dark) change('wake'); tell('mouse', { m: m.m, w: m.w, b: m.b, on: m.on, c: m.c }); return; }
+      if (m.shape) shape = m.shape;
+      if (m.f) { touch(m.f, m.t); return; }
       if (!k) return;
       if (/^(shift|ctrl|alt|win)$/.test(k)) { held[k] = m.on; return; }
       if (!m.on) return;

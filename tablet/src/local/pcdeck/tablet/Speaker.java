@@ -19,18 +19,21 @@ final class Speaker {
     private final AudioManager audio;
     private final int rate, burst;
     private final Flow flow;
+    private final Leveller leveller;
     private volatile boolean on = true;
     private volatile Socket line;
     private int before = -1;
     private AudioTrack track;
     private int roomFrames;
     private long written;
+    private volatile double power; // of what is played, for the log
 
     Speaker(Context c) {
         audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         rate = number(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE, 48000) == 44100 ? 44100 : 48000;
         burst = Math.max(96, Math.min(rate / 25, number(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER, rate / 50)));
         flow = new Flow(rate);
+        leveller = new Leveller(c.getSharedPreferences("sound", Context.MODE_PRIVATE));
         try { // the PC's volume decides, and the tablet's own comes back afterwards
             before = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
             audio.setStreamVolume(AudioManager.STREAM_MUSIC, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
@@ -50,6 +53,7 @@ final class Speaker {
         Socket s = line;
         if (s != null) try { s.close(); } catch (Exception e) { }
         flow.put(new byte[0], 0); // wakes the player
+        leveller.on();
         try { if (before >= 0) audio.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0); } catch (RuntimeException e) { }
     }
 
@@ -123,6 +127,7 @@ final class Speaker {
     private void play() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
         try {
+            level(false);
             open();
             track.play();
             short[] b = new short[burst * 2];
@@ -137,7 +142,9 @@ final class Speaker {
                     continue;
                 }
                 written += burst;
+                if (sound) weigh(b);
                 quiet = sound ? 0 : quiet + burst;
+                if (sound && sounded == 0) level(true);
                 if (sound) sounded += burst;
                 int now = skips();
                 if (now > skipped && roomFrames < burst * 6) room(roomFrames + burst / 2); // Android ran out: keep a little more ready
@@ -153,6 +160,7 @@ final class Speaker {
                     while (on && !flow.await(1000)) { }
                     quiet = 0;
                     if (on) track.play();
+                    level(false);
                 }
             }
         } catch (final Exception e) {
@@ -160,6 +168,22 @@ final class Speaker {
         } finally {
             if (track != null) track.release();
         }
+    }
+
+    /** Keeps Dolby from turning up what is quiet on purpose. Beside the player, which can't wait for it. */
+    private void level(final boolean measure) {
+        start("level", new Runnable() { @Override public void run() {
+            String s;
+            synchronized (leveller) { s = on ? leveller.off() : null; } // not after stop() has put it back
+            if (s != null) tell(s);
+            if (measure && Leveller.there()) tell(Leveller.measure(new Leveller.In() { @Override public float now() { return (float) (10 * Math.log10(power + 1e-10)); } }));
+        } });
+    }
+
+    private void weigh(short[] b) {
+        double sum = 0;
+        for (short v : b) sum += v * v;
+        power += (sum / b.length / 1073741824.0 - power) * Math.min(1, burst * 4.0 / rate);
     }
 
     private void open() {

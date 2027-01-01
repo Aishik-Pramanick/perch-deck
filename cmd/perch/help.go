@@ -186,6 +186,24 @@ func (a *App) helpRoutes(mux *http.ServeMux) {
 		}
 		reply(w, map[string]bool{"ok": true})
 	})
+	mux.HandleFunc("POST /shakes", func(w http.ResponseWriter, r *http.Request) {
+		var in struct{ Level int }
+		if json.NewDecoder(r.Body).Decode(&in) != nil || in.Level < ownShake || in.Level > 10 {
+			fail(w, 400, errors.New("That can’t be chosen."))
+			return
+		}
+		level := strconv.Itoa(in.Level)
+		if in.Level == ownShake {
+			level = "own"
+		}
+		if err := a.keep("padbuzz", level); err != nil {
+			fail(w, 500, err)
+			return
+		}
+		b, _ := json.Marshal(map[string]string{"padbuzz": level})
+		a.memos.send(b)
+		reply(w, map[string]bool{"ok": true})
+	})
 	mux.HandleFunc("POST /tools", func(w http.ResponseWriter, r *http.Request) {
 		if err := a.link.getTools(); err != nil {
 			fail(w, 409, err)

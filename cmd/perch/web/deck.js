@@ -123,7 +123,7 @@
   function paintStats(s) {
     if (s.seq !== seq) { seq = s.seq; readings(s); } // a volume change resends the same readings
     Keys.mic(s.micMuted); Mixer.output(s.output);
-    if (!volume.busy && Date.now() > holdVolume) setVolume(s.volume, s.muted);
+    if (!volume.busy && Date.now() > holdVolume && !(s.volumeN < changes)) setVolume(s.volume, s.muted);
   }
   function readings(s) {
     text($('time'), s.time); text($('half'), s.half || '');
@@ -150,14 +150,31 @@
   var sendVolume = sender('/volume', function (v) { return { level: v, muted: false }; }, function () { holdVolume = Date.now() + 400; });
   function setVolume(v, m) {
     if (v === vol && m === muted) return;
-    vol = v; muted = m;
+    var off = m || v === null, was = $('sound').classList.contains('muted');
+    vol = v;
     volume.show(v || 0);
     text($('vtext'), v === null ? 'No sound' : m ? 'Muted' : String(v));
-    toggle($('vtext'), 'words', m || v === null);
-    toggle($('sound'), 'muted', m || v === null);
+    if (m === muted && off === was) return;
+    muted = m;
+    toggle($('vtext'), 'words', off);
+    toggle($('sound'), 'muted', off);
     toggle($('mute'), 'lit', m);
     $('mute').innerHTML = glyph(m ? 'mute' : 'sound');
     $('mute').setAttribute('aria-pressed', m);
+  }
+
+  // Windows reports a change the moment it happens, for example from the keyboard. The number counts them: a
+  // reading from before the last one would show the old volume again for a second.
+  var changes = 0, missed, told = 3;
+  function onVolume(m) {
+    changes = Math.max(changes, m.n);
+    clearTimeout(missed);
+    if (volume.busy || Date.now() <= holdVolume) { // a finger on the tablet goes first
+      missed = setTimeout(function () { onVolume(m); }, Math.max(50, holdVolume - Date.now() + 5));
+      return;
+    }
+    setVolume(m.level, m.muted);
+    if (told > 0) { told--; requestAnimationFrame(function () { post('/volume/seen', { n: m.n }).catch(U.none); }); }
   }
 
   // ---- brightness ----
@@ -211,10 +228,10 @@
     holdVolume = Date.now() + 800;
     setVolume(vol, m);
     post('/volume', { muted: m }).catch(oops);
-  });
+  }, U.now);
   Array.prototype.forEach.call(document.querySelectorAll('[data-media]'), function (b) {
     b.innerHTML = glyph(b.dataset.media);
-    pressable(b, function () { post('/media/' + b.dataset.media).catch(oops); });
+    pressable(b, function () { post('/media/' + b.dataset.media).catch(oops); }, U.now);
   });
 
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -247,6 +264,9 @@
         lockView = document.createElement('iframe');
         lockView.id = 'lockview'; lockView.src = '/lock/'; lockView.title = 'Lock screen';
         document.body.appendChild(lockView);
+        lockView.onload = function () { // its keypad clicks as well
+          lockView.contentDocument.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) U.buzz('press'); }, true);
+        };
       }
       var state = JSON.parse(e.data).state, open = state === 'open';
       if (state === 'off') screenOff();
@@ -269,15 +289,19 @@
   ev.addEventListener('lights', function (e) { onLights(JSON.parse(e.data)); });
   ev.addEventListener('keys', function (e) { Keys.set(JSON.parse(e.data)); });
   ev.addEventListener('island', function (e) { Island.set(JSON.parse(e.data)); });
+  ev.addEventListener('memo', function (e) { U.memosFrom(JSON.parse(e.data)); });
   ev.addEventListener('front', function (e) { var m = JSON.parse(e.data); Keys.lead(m.page, m.kit); });
   ev.addEventListener('running', function (e) { Keys.opened(JSON.parse(e.data).keys); });
   // The tablet's app plays the PC's sound itself, next to this page.
   ev.addEventListener('sound', function (e) { if (window.DeckApp && window.DeckApp.sound) window.DeckApp.sound(JSON.parse(e.data).on); });
+  // So are the camera and the microphone that apps on the PC use.
+  ev.addEventListener('eye', function (e) { var m = JSON.parse(e.data); if (window.DeckApp && window.DeckApp.eye) window.DeckApp.eye(m.cam, m.mic); Island.eye(m); });
   ev.addEventListener('off', screenOff);
   ev.addEventListener('measure', function (e) { measure(JSON.parse(e.data)); });
   ev.addEventListener('apps', function () { Keys.appsChanged(); });
+  ev.addEventListener('volume', function (e) { onVolume(JSON.parse(e.data)); });
   ev.addEventListener('stats', function (e) { onStats(JSON.parse(e.data)); });
-  ev.onopen = function () { followLock(); clearTimeout(lostTimer); lostTimer = null; $('lost').hidden = true; };
+  ev.onopen = function () { changes = 0; followLock(); clearTimeout(lostTimer); lostTimer = null; $('lost').hidden = true; };
   ev.onerror = function () {
     if (!lostTimer) lostTimer = setTimeout(function () { $('lost').hidden = false; }, 3000);
     if (ev.readyState === 2) setTimeout(function () { location.reload(); }, 5000);

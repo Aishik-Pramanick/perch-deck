@@ -30,6 +30,7 @@ type Lights struct {
 	dim      func(s Screen, percent int)
 	tablet   func() (percent int, ok bool)
 	toTablet func(percent int) error
+	partner  *Partner // another program for the same monitors
 	feed     Feed
 
 	mu    sync.Mutex
@@ -38,8 +39,10 @@ type Lights struct {
 	at    time.Time
 	jobs  map[string]chan int
 	where map[string]Screen
-	dims  map[string]int // so a dimmed picture stays that way when a monitor is added
-	moved time.Time      // the last change from a screen; readings wait until it has settled
+	dims  map[string]int       // so a dimmed picture stays that way when a monitor is added
+	own   map[string]time.Time // when a screen was last changed from here
+	said  map[string]string    // what the log knows
+	moved time.Time            // the last change from a screen; readings wait until it has settled
 }
 
 func (l *Lights) tell() {
@@ -80,7 +83,16 @@ func (l *Lights) look(again bool) {
 			}
 			l.mu.Unlock()
 		}
-		log.Printf("brightness: %s (%dx%d) by %s, %d%%, %v", s.Name, s.W, s.H, row.How, row.Level, err)
+		now := fmt.Sprintf("brightness: %s (%dx%d) by %s, %d%%, %v", s.Name, s.W, s.H, row.How, row.Level, err)
+		l.mu.Lock()
+		if l.said == nil {
+			l.said = map[string]string{}
+		}
+		if l.said[s.ID] != now {
+			l.said[s.ID] = now
+			log.Print(now)
+		}
+		l.mu.Unlock()
 		list = append(list, row)
 	}
 	l.mu.Lock()
@@ -139,7 +151,7 @@ func (l *Lights) set(want map[string]int) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.jobs == nil {
-		l.jobs, l.dims = map[string]chan int{}, map[string]int{}
+		l.jobs, l.dims, l.own = map[string]chan int{}, map[string]int{}, map[string]time.Time{}
 	}
 	found := 0
 	l.moved = time.Now()
@@ -150,6 +162,7 @@ func (l *Lights) set(want map[string]int) error {
 			continue
 		}
 		found++
+		l.own[r.ID] = time.Now()
 		r.Level = min(100, max(map[string]int{"cable": 0, "dim": 10, tabletLight: 5}[r.How], v))
 		if r.How == "dim" {
 			l.dims[r.ID] = r.Level
@@ -197,10 +210,16 @@ func (l *Lights) work(r Light, ch chan int) {
 		}
 		said = err != nil
 		if r.How == "cable" && err == nil {
-			select { // once the hand has let go, ask the monitor whether it really changed
+			select { // once the hand has let go, tell the other program
 			case v = <-ch:
 				continue
-			case <-time.After(700 * time.Millisecond):
+			case <-time.After(250 * time.Millisecond):
+			}
+			l.partner.tell(r.ID, v)
+			select { // and ask the monitor whether it really changed
+			case v = <-ch:
+				continue
+			case <-time.After(450 * time.Millisecond):
 			}
 			if is, err := l.read(r.ID); err != nil || is < v-3 || is > v+3 || !checked {
 				log.Printf("brightness of %s: asked for %d%%, the monitor says %d%%, %v", r.Name, v, is, err)

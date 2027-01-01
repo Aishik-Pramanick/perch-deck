@@ -5,6 +5,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"image"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -199,7 +200,11 @@ func TestPadPresses(t *testing.T) {
 		_ = os.Remove(log)
 		return strings.ReplaceAll(strings.TrimSpace(string(b)), "\n", " | ")
 	}
+	was := madeUp
+	defer func() { madeUp = was }()
+	madeUp = image.Pt(960, 540)
 	s := &padSession{buttons: map[string]bool{}, keys: map[string]heldKey{}}
+	s.touch.out, s.touch.feel = s, feel{speed: 50, tap: true}
 	do := func(js string) {
 		t.Helper()
 		var m fromPad
@@ -211,10 +216,9 @@ func TestPadPresses(t *testing.T) {
 		}
 	}
 	for _, c := range []struct{ in, want string }{
-		{`{"m":[0.6,0]}`, ""}, {`{"m":[0.6,-1.5]}`, "mouse 1 -1"}, {`{"m":[1e9,0]}`, "mouse 4000 0"},
-		{`{"w":[0,0.5]}`, "roll 0 -60"}, {`{"z":0.6}`, ""}, {`{"z":0.6}`, "hold [17] true | roll 0 120 | hold [17] false"},
-		{`{"c":"right"}`, "button 0x8 | button 0x10"}, {`{"c":"nothing"}`, ""},
-		{`{"b":"left","on":true}`, "button 0x2"}, {`{"b":"left","on":true}`, ""}, {`{"b":"left"}`, "button 0x4"}, {`{"b":"left"}`, ""},
+		{`{"ask":5}`, ""}, {`{"still":true}`, ""}, {`{"shape":{"w":1248,"h":696,"mm":211,"left":[0,592,624,104],"right":[624,592,624,104]}}`, ""},
+		{`{"f":[[0,100,600,0.3,50]],"t":1000}`, "button 0x2"}, {`{"f":[[0,100,600,0.3,50],[1,700,600,0.3,50]],"t":1100}`, "button 0x8"}, {`{"f":[[1,700,600,0.3,50]],"t":1200}`, "button 0x4"}, {`{"f":[],"t":1300}`, "button 0x10"},
+		{`{"f":[[0,300,300,0.3,50]],"t":2000}`, ""}, {`{"f":[[0,310,300,0.3,50]],"t":2014}`, "mouse 15 0"}, {`{"f":[[0,310,1e9,0.3,50]],"t":2028}`, ""}, {`{"f":[],"t":2400}`, ""},
 		{`{"k":"a","on":true}`, "hold [65] true"}, {`{"k":"a","on":true}`, "hold [65] true"}, {`{"k":"a"}`, "hold [65] false"}, {`{"k":"a"}`, ""},
 		{`{"k":"A","on":true}`, `type "A"`}, {`{"k":"A"}`, ""}, {`{"k":"é","on":true}`, `type "é"`}, {`{"k":"é"}`, ""},
 		{`{"k":"shift","on":true}`, "hold [16] true"}, {`{"k":"A","on":true}`, "hold [65] true"}, {`{"k":"A"}`, "hold [65] false"}, {`{"k":"a","on":true}`, `type "a"`}, {`{"k":"a"}`, ""}, {`{"k":"shift"}`, "hold [16] false"},
@@ -225,7 +229,7 @@ func TestPadPresses(t *testing.T) {
 			t.Fatalf("%s did %q, wanted %q", c.in, d, c.want)
 		}
 	}
-	do(`{"b":"right","on":true}`)
+	do(`{"f":[[3,700,600,0.3,50]],"t":9000}`)
 	did()
 	s.letGo()
 	if d := did(); d != "button 0x10 | hold [67] false | hold [17] false" {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -97,7 +98,7 @@ func TestPadOnWindows(t *testing.T) {
 	}()
 	h := <-made
 	time.Sleep(300 * time.Millisecond)
-	s := &padSession{buttons: map[string]bool{}, keys: map[string]heldKey{}}
+	s := &padSession{buttons: map[string]bool{}, keys: map[string]heldKey{}, began: time.Now()}
 	tap := func(names ...string) {
 		for _, n := range names {
 			if err := s.handle(fromPad{Key: n, On: true}); err != nil {
@@ -120,15 +121,38 @@ func TestPadOnWindows(t *testing.T) {
 		t.Errorf("typed %q", got)
 	}
 	var from, to struct{ x, y int32 }
+	_ = placeMouse(400, 300)
+	time.Sleep(200 * time.Millisecond)
 	_, _, _ = pCursor.Call(uintptr(unsafe.Pointer(&from)))
 	for range 10 {
-		_ = s.handle(fromPad{Move: &[2]float64{2.5, 1.25}})
+		s.slide(2.5, 1.25)
 	}
 	time.Sleep(50 * time.Millisecond)
 	_, _, _ = pCursor.Call(uintptr(unsafe.Pointer(&to)))
-	if to.x-from.x < 15 || to.y-from.y < 7 {
+	if to.x-from.x != 25 || to.y-from.y != 13 {
 		t.Errorf("the pointer went from %v to %v", from, to)
 	}
+	s.wake = make(chan struct{}, 1) // now with the steps in between
+	ctx, cancel := context.WithCancel(context.Background())
+	s.ctx = ctx
+	go s.glide()
+	time.Sleep(200 * time.Millisecond)
+	began := time.Now()
+	for range 60 {
+		s.mu.Lock()
+		s.touch.now = s.ms(time.Now())
+		s.slide(4.5, 2.25)
+		s.mu.Unlock()
+		time.Sleep(8 * time.Millisecond)
+	}
+	time.Sleep(150 * time.Millisecond)
+	from = to
+	_, _, _ = pCursor.Call(uintptr(unsafe.Pointer(&to)))
+	t.Logf("60 moves in %v; steps %v; orders %v", time.Since(began), s.steps, s.orders)
+	if d := to.x - from.x; d < 269 || d > 280 || to.y-from.y < 134 || to.y-from.y > 140 {
+		t.Errorf("the pointer glided from %v to %v", from, to)
+	}
+	cancel()
 
 	put := func(text string, more ...string) {
 		u, _ := windows.UTF16FromString(text)

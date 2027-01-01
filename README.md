@@ -23,16 +23,18 @@ One USB cable. No Wi-Fi, no account, no subscription.
 
 - **197 ready-made actions**, plus keys for apps, websites, folders, shortcuts, texts and chains of steps, on up to nine pages.
 - **Pages that follow you.** Open Photoshop, Premiere Pro or Excel on the PC, and the tablet turns to a ready-made page for it. Give any other app a page of your own.
-- **Touchpad and keyboard:** the whole tablet as a touchpad with the usual gestures, and a full PC keyboard.
+- **Touchpad and keyboard:** tap, drag, scroll and pinch as on a good laptop, and a full PC keyboard.
 - **Copied texts:** your last 20 copies on the tablet, and a tap pastes one. It is optional.
 - **Open apps** carry a dot, and a tap brings them to the front.
 - **Live PC stats:** CPU, GPU, memory, network and free disk space.
 - **Sound:** a volume for each app, a switch between speakers and headphones, and the tablet as a speaker.
-- **Brightness** of every monitor and of the tablet.
+- **Webcam and microphone:** the tablet's camera and microphone for apps on the PC. This is new and experimental.
+- **Brightness** of every monitor and of the tablet, in step with Power Display from Microsoft PowerToys.
 - **The island:** what is playing, notifications and a timer.
 - **PC screen:** see and touch any monitor from the tablet.
 - **Drawing:** Windows sees a real pen.
 - **Lock screen** with a keypad that unlocks Windows. It is optional.
+- **You can feel it:** the tablet vibrates with buttons, sliders and keys, and you choose how.
 - **Your look:** it follows the Windows accent color, dark or light.
 
 | | |
@@ -130,6 +132,6 @@ Reports from other tablets help the most right now. Bug reports, ideas and pull 
 
 [MIT](LICENSE) © 2026 Aishik Pramanick
 
-Perch includes [coder/websocket](https://github.com/coder/websocket) (ISC), [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (BSD), [Tabler Icons](https://tabler.io/icons) (MIT) and the typeface Hanken Grotesk (SIL Open Font License). The website also uses [Phosphor Icons](https://phosphoricons.com) (MIT) and the typeface Manrope (SIL Open Font License). Their licenses are in `third_party`, `cmd/perch/web/fonts` and `docs/site`.
+Perch includes [coder/websocket](https://github.com/coder/websocket) (ISC), [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) (BSD), [Tabler Icons](https://tabler.io/icons) (MIT), a webcam modelled on [VCamSample](https://github.com/smourier/VCamSample) (MIT) and the typeface Hanken Grotesk (SIL Open Font License). The website also uses [Phosphor Icons](https://phosphoricons.com) (MIT) and the typeface Manrope (SIL Open Font License). Their licenses are in `third_party`, `cmd/perch/web/fonts` and `docs/site`.
 
 Perch isn't connected to Microsoft, Google, Adobe or the makers of any other app it can control.

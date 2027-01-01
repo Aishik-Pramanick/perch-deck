@@ -155,7 +155,7 @@ func (a *App) arrange(w http.ResponseWriter, r *http.Request) {
 	reply(w, map[string]int{"rev": a.rev()})
 }
 
-var memoNames = []string{"together", "tip", "padspeed", "padkeys", "kittip"}
+var memoNames = []string{"together", "tip", "padspeed", "padkeys", "padtap", "padbuzz", "kittip"}
 
 // memo keeps small things for the tablet, whose own browser storage is off.
 func (a *App) memo(w http.ResponseWriter, r *http.Request) {
@@ -164,18 +164,21 @@ func (a *App) memo(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, fmt.Errorf("That can't be kept."))
 		return
 	}
-	err := a.cfg.update(func(c *Config) {
-		m := map[string]string{in.Name: in.Value}
+	if err := a.keep(in.Name, in.Value); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	reply(w, map[string]bool{"ok": true})
+}
+
+func (a *App) keep(name, value string) error {
+	return a.cfg.update(func(c *Config) {
+		m := map[string]string{name: value}
 		for k, v := range c.Memo {
-			if k != in.Name {
+			if k != name && slices.Contains(memoNames, k) {
 				m[k] = v
 			}
 		}
 		c.Memo = m
 	})
-	if err != nil {
-		fail(w, 500, err)
-		return
-	}
-	reply(w, map[string]bool{"ok": true})
 }

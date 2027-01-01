@@ -27,7 +27,7 @@ var Clips = (function () {
       b.type = x.type = 'button'; t.textContent = c.text.replace(/\n{2,}/g, '\n') + (c.more ? '…' : ''); b.appendChild(t);
       if (/^https?:\/\/\S+$/.test(c.text)) b.insertAdjacentHTML('afterbegin', glyph('link'));
       x.innerHTML = glyph('x'); x.setAttribute('aria-label', 'Remove');
-      pressable(b, function () { U.post('/clips/' + c.id + '/paste').then(function () { U.toast('Pasted', 1400, 'paste'); }, U.oops); }, function () { });
+      pressable(b, function () { U.post('/clips/' + c.id + '/paste').then(function () { U.toast('Pasted', 1400, 'paste'); }, U.oops); }, U.none);
       pressable(x, function () { U.post('/clips/' + c.id + '/drop').then(load, U.oops); });
       el.appendChild(b); el.appendChild(x); box.appendChild(el);
     });
